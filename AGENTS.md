@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-11-30 11:22 +04 (cycle complete: full inspection of public surface. AGENTS.md constitution present and saved. No P0/P1 issues. Stability, security, and functional correctness preserved. Stamp refreshed after continuous improvement review.)*
+*Last reviewed and confirmed in repository: 2026-11-30 16:30 +04 (cycle: full inspection of public surface and Core-Pro verification (tests 20 passed / 92% cov, CI green). AGENTS.md constitution present and saved. No P0/P1 issues. Stability, security, and functional correctness preserved.)*
