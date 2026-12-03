@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-03 03:30 +04 (cycle: Core Pro 2.2.6+pro — from_json preserves created_at for replay. 33 tests, mypy clean. Constitution consistent.)*
+*Last reviewed and confirmed in repository: 2026-12-03 08:17 +04 (cycle: Core Pro 2.2.7+pro verified locally. 34 tests passed, 99% coverage, mypy --strict clean. Constitution consistent across HQ and public core.)*
