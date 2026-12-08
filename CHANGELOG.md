@@ -6,6 +6,7 @@ The format is based on Keep a Changelog, and this project adheres to semantic ve
 
 ## [Unreleased]
 ### Documented
+- Independent verification cycle (2026-12-08T10:17+04): Local clone of public MFR-Adaptive-Intelligence-Core-Pro (v2.2.15+pro). pytest 39/39 passed in 0.07s, coverage 99% (1 miss), mypy --strict clean. AGENTS.md review stamps refreshed and saved to main on FathiMind HQ and Core Pro. README ecosystem status aligned to 39 tests. No P0/P1 issues. Stability preserved. Continuous improvement active.
 - Independent verification cycle (2026-12-06T12:19+04): Full local clone verification of public MFR-Adaptive-Intelligence-Core-Pro (v2.2.10+pro). pytest 36/36 passed in 0.06s, coverage 99%, mypy --strict clean. AGENTS.md constitution review stamp refreshed to 2026-12-06 12:19 +04 and saved to main on FathiMind HQ and Core Pro. No P0/P1 issues detected. Stability preserved. Continuous improvement active.
 - Independent verification cycle (2026-12-06T09:15+04): Full remote inspection of FathiMind HQ and public surfaces (Core Pro v2.2.10+pro, fathimind-public-signals). AGENTS.md constitution verified present and consistent across public repos, review stamp refreshed to 2026-12-06 09:15 +04 and saved to main on FathiMind HQ, Core Pro, and fathimind-public-signals. No P0/P1 issues detected. Stability preserved. Continuous improvement active.
 - Independent verification cycle (2026-12-06T01:14+04): Fresh local clone of public MFR-Adaptive-Intelligence-Core-Pro (v2.2.10+pro). pytest 36/36 passed in 0.19s, coverage 99.61%, mypy --strict clean. Versions aligned (version.py + pyproject.toml + README). AGENTS.md constitution review stamp refreshed and saved to main on FathiMind HQ, Core Pro, and fathimind-public-signals. No P0/P1 issues. Stability preserved. Continuous improvement active.
@@ -39,6 +40,8 @@ The format is based on Keep a Changelog, and this project adheres to semantic ve
 - Independent verification cycle (2026-10-31T01:15Z): AGENTS.md constitution cleaned, formatting normalized, long-horizon section confirmed, and saved to main on FathiMind HQ and MFR-Adaptive-Intelligence-Core-Pro. Versions aligned at 2.1.45-pro. No critical (P0/P1) issues detected. Continuous improvement cycle active.
 
 ### Changed
+- AGENTS.md review footer updated to 2026-12-08T10:17+04 across public surfaces (FathiMind HQ and Core Pro).
+- README ecosystem status test count aligned from 38 to verified 39.
 - AGENTS.md review footer updated to 2026-12-06T09:15+04 across public surfaces (FathiMind HQ, Core Pro, and fathimind-public-signals).
 - AGENTS.md on FathiMind HQ restored from placeholder to full constitution; review stamp 2026-11-08T15:19+04.
 - README Live Ecosystem and badge updated to Public Core Pro v2.1.51-pro and date 2026-11-08.
