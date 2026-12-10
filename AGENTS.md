@@ -388,3 +388,31 @@ Shared intelligence and automation must improve the ecosystem without becoming a
 
 ---
 *Engineering operations update: 2026-12-10 — added current-state verification, solution-first reporting, exact-commit review gates, and non-disruptive cross-project oversight. No default-branch change or deployment performed.*
+## 28. EXTERNAL SIDE-EFFECT VERIFICATION
+
+An agent's statement that it completed an action is not proof that the external system changed. For every consequential write (send, publish, charge, delete, deploy, modify access, or update an external record):
+
+- Track an explicit state: `PROPOSED → APPROVAL_PENDING → APPROVED → EXECUTING → CONFIRMED | UNKNOWN | REJECTED | FAILED`.
+- Set `CONFIRMED` only after independent evidence from the destination: provider acknowledgement, returned resource/state, read-after-write verification, or a durable receipt.
+- Use `UNKNOWN` when the request may have taken effect but the response or local persistence is missing. `UNKNOWN` is not `FAILED` and must never trigger an automatic blind retry.
+- Before retrying an `UNKNOWN` action, reconcile with the destination using the stable effect ID or idempotency key. If reconciliation cannot establish the outcome, pause for an authorized human decision.
+- Use a stable idempotency key for each logical action whenever the provider supports it. Retries must preserve that key and the exact approved intent.
+- Apply bounded exponential backoff only to transient failures. Fail fast on permanent validation, authorization, or policy errors; do not retry unsafe non-idempotent operations.
+- Bind approval to the immutable action type, target, normalized payload hash, evidence snapshot/hash, policy version, requesting identity, approver, authorization scope, issue time, expiry, and idempotency key.
+- Immediately before execution, verify that the current payload hash, target, actor, scope, and approval expiry still match the approved intent. A mismatch invalidates approval.
+- Keep the executor separate from a read-only verifier. The verifier checks the external postcondition and records evidence; the executor cannot self-certify its own success.
+- Persist an audit event for preparation, approval, dispatch, provider response, reconciliation, and final verification. Preserve the correlation/effect ID across retries and handoffs.
+- For high-impact actions, show the human the evidence, exact change, target, side effects, and rollback path before approval. Measure reviewer disagreement and periodically sample decisions for independent review to detect rubber-stamping.
+
+Minimum operational signals:
+- count and age of `UNKNOWN` actions
+- duplicate side effects detected or prevented
+- approval-to-execution payload mismatches
+- verifier disagreement with executor claims
+- retry count by transient/permanent cause
+- time to reconcile and recover
+
+Reference patterns: [OpenAI Agents SDK — Human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop/) documents approvals, resumable run state, and the need for idempotency around consequential tools; [AWS Prescriptive Guidance — Retry with backoff](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/retry-backoff.html) describes when retries are appropriate and why operations should be idempotent.
+
+---
+*Design input: community reports on multi-agent production failures were treated as hypotheses, not proof; the execution and retry invariants above are grounded in the linked primary engineering references.*
