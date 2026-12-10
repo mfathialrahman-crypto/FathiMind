@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-11 01:20 +04 (cycle: independent full local verification of public Core Pro + HQ stamp refresh. pytest 39/39, 98% cov, mypy clean. Public Core at v2.2.18+pro. No P0/P1. Stability preserved. Continuous cycle continues.)*
+*Last reviewed and confirmed in repository: 2026-12-11 02:15 +04 (cycle: added side-effect ledger schema for issue #13 execution proof. Contract supports PROPOSED→...→CONFIRMED|UNKNOWN|FAILED with independent verification. No P0/P1. Stability preserved. Continuous cycle continues.)*
