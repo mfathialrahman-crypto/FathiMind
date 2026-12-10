@@ -5,7 +5,11 @@ All notable changes to the FathiMind handbook and shared contracts are documente
 The format is based on Keep a Changelog, and this project adheres to semantic versioning where applicable for the handbook.
 
 ## [Unreleased]
+### Added
+- schemas/side_effect.schema.json: shared contract for externally verified side-effect ledger (PROPOSED → APPROVAL_PENDING → APPROVED → EXECUTING → CONFIRMED|UNKNOWN|REJECTED|FAILED). Supports idempotency key, effect ID, immutable approval binding, and independent verification evidence. Addresses issue #13 foundation.
+
 ### Documented
+- Independent verification cycle (2026-12-11T02:15+04): Added side-effect ledger schema on branch feat/side-effect-ledger-schema-20261211. AGENTS.md stamp refreshed. No P0/P1. Stability preserved. Continuous cycle continues.
 - Independent verification cycle (2026-12-08T10:17+04): Local clone of public MFR-Adaptive-Intelligence-Core-Pro (v2.2.15+pro). pytest 39/39 passed in 0.07s, coverage 99% (1 miss), mypy --strict clean. AGENTS.md review stamps refreshed and saved to main on FathiMind HQ and Core Pro. README ecosystem status aligned to 39 tests. No P0/P1 issues. Stability preserved. Continuous improvement active.
 - Independent verification cycle (2026-12-06T12:19+04): Full local clone verification of public MFR-Adaptive-Intelligence-Core-Pro (v2.2.10+pro). pytest 36/36 passed in 0.06s, coverage 99%, mypy --strict clean. AGENTS.md constitution review stamp refreshed to 2026-12-06 12:19 +04 and saved to main on FathiMind HQ and Core Pro. No P0/P1 issues detected. Stability preserved. Continuous improvement active.
 - Independent verification cycle (2026-12-06T09:15+04): Full remote inspection of FathiMind HQ and public surfaces (Core Pro v2.2.10+pro, fathimind-public-signals). AGENTS.md constitution verified present and consistent across public repos, review stamp refreshed to 2026-12-06 09:15 +04 and saved to main on FathiMind HQ, Core Pro, and fathimind-public-signals. No P0/P1 issues detected. Stability preserved. Continuous improvement active.
@@ -40,6 +44,7 @@ The format is based on Keep a Changelog, and this project adheres to semantic ve
 - Independent verification cycle (2026-10-31T01:15Z): AGENTS.md constitution cleaned, formatting normalized, long-horizon section confirmed, and saved to main on FathiMind HQ and MFR-Adaptive-Intelligence-Core-Pro. Versions aligned at 2.1.45-pro. No critical (P0/P1) issues detected. Continuous improvement cycle active.
 
 ### Changed
+- AGENTS.md review footer updated to 2026-12-11T02:15+04.
 - AGENTS.md review footer updated to 2026-12-08T10:17+04 across public surfaces (FathiMind HQ and Core Pro).
 - README ecosystem status test count aligned from 38 to verified 39.
 - AGENTS.md review footer updated to 2026-12-06T09:15+04 across public surfaces (FathiMind HQ, Core Pro, and fathimind-public-signals).
