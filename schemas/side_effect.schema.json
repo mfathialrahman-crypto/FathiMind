@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mfathialrahman-crypto/FathiMind/schemas/side_effect.schema.json",
+  "title": "FathiMind Side-Effect Ledger Entry",
+  "description": "Shared contract for externally verified side-effect execution proof. Layer: evolve/verify. Additive fields allowed. CONFIRMED requires independent destination evidence.",
+  "type": "object",
+  "required": ["id", "idempotency_key", "state", "action_type", "target", "created_at"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable effect ID (unique across retries and handoffs)"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Idempotency key used with the provider when supported"
+    },
+    "state": {
+      "type": "string",
+      "enum": ["PROPOSED", "APPROVAL_PENDING", "APPROVED", "EXECUTING", "CONFIRMED", "UNKNOWN", "REJECTED", "FAILED"],
+      "description": "Execution state. UNKNOWN is not a failure and is not auto-retryable."
+    },
+    "action_type": {
+      "type": "string",
+      "description": "Immutable action type (e.g. github.create_file, payment.charge)"
+    },
+    "target": {
+      "type": "string",
+      "description": "Normalized target identifier"
+    },
+    "payload_hash": {
+      "type": "string",
+      "description": "SHA-256 of normalized payload at approval time"
+    },
+    "evidence_snapshot_hash": {
+      "type": "string",
+      "description": "Hash of evidence snapshot bound to the approval"
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "requester": {
+      "type": "string"
+    },
+    "approver": {
+      "type": "string",
+      "description": "Approver identity; re-checked immediately before dispatch"
+    },
+    "authorization_scope": {
+      "type": "string"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dispatched_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provider_response_hash": {
+      "type": "string",
+      "description": "Hash or receipt of provider acknowledgement"
+    },
+    "verification_evidence": {
+      "type": "object",
+      "description": "Independent verifier evidence (read-after-write, returned resource, durable receipt). Required for CONFIRMED.",
+      "additionalProperties": true
+    },
+    "reconciliation_attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": "string",
+      "description": "Audit notes; no secrets"
+    }
+  },
+  "additionalProperties": true
+}
