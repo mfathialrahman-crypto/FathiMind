@@ -346,3 +346,45 @@ Raise the project each cycle without sacrificing what already works, and without
 
 ---
 *Last reviewed and confirmed in repository: 2026-12-10 12:20 +04 (cycle: full ecosystem inspection. Public Core Pro verified locally (pytest 39/39, 98% cov, mypy clean). CI green. AGENTS.md refreshed and committed. No P0/P1. Stability preserved. Continuous cycle continues.)*
+
+## 24. CURRENT-STATE VERIFICATION
+
+Before reporting any technical failure or status change:
+- Inspect the newest workflow run on the default branch, not only the run referenced by an email or alert.
+- Compare repository, branch, commit SHA, workflow run, job result, and any open pull request that contains a proposed fix.
+- Classify the cause accurately: source-code defect, test/regression, workflow configuration, dependency, runtime/environment, permission, or external service.
+- Treat an earlier failed run as historical when a later verified default-branch run demonstrates that the affected behavior is fixed.
+- A green result on an older commit does not verify a newer commit. Always identify the exact SHA that was tested.
+- Do not label an entire project failed because one job, matrix cell, scheduled probe, or external dependency failed.
+
+## 25. SOLUTION-FIRST DELIVERY
+
+Engineering reports must lead with the current outcome and the corrective action, not a dump of failure logs.
+- State whether the issue is fixed on the default branch, fixed only on an unmerged branch, still reproducible, or inconclusive.
+- For an unresolved issue, provide the verified root cause, the smallest correct fix, expected effect, regression test, and exact next step.
+- Group repeated CI failures with the same root cause into one issue. Do not repeat every run or matrix cell.
+- Suppress old failures when the latest default-branch evidence confirms recovery.
+- Keep raw logs, stack traces, and low-level diagnostics available for engineering review, but include only the minimum evidence needed in executive reports.
+- Never claim a fix, test, or release succeeded without evidence tied to the exact commit.
+
+## 26. VERIFIED CHANGE AND REVIEW GATES
+
+For repository changes:
+- Prefer an isolated branch and a focused pull request over direct writes to the default branch.
+- Add a regression test for a meaningful bug fix when practical.
+- Verify the latest pull-request head SHA after the final edit; prior passing checks do not verify later commits.
+- If CI fails, diagnose and correct the cause before presenting the change as ready. If CI cannot be triggered or verified, state that explicitly.
+- Do not merge, deploy, publish a release, change repository rules, modify secrets, change billing, or alter access permissions without explicit authorization.
+- Do not cancel, pause, disable, or block healthy project workflows to perform observation or improvement.
+
+## 27. NON-DISRUPTIVE CROSS-PROJECT OVERSIGHT
+
+Shared intelligence and automation must improve the ecosystem without becoming a development bottleneck.
+- Observe ongoing work without interrupting it.
+- Intervene only when evidence indicates a direct threat to security, data integrity, production correctness, or critical availability.
+- Prefer narrow, reversible remediation and preserve auditability.
+- Separate recommendation, implementation, review, merge, and deployment as distinct states.
+- Maintain an accurate project ledger: observed state, evidence timestamp, commit SHA, change owner, verification result, and next required decision.
+
+---
+*Engineering operations update: 2026-12-10 — added current-state verification, solution-first reporting, exact-commit review gates, and non-disruptive cross-project oversight. No default-branch change or deployment performed.*
