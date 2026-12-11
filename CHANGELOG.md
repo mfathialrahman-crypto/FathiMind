@@ -136,3 +136,7 @@ The format is based on Keep a Changelog, and this project adheres to semantic ve
 
 ### Changed
 - Closed completed evolution target issues #2 (shared-contracts), #3 (cross-project-flow), #4 (baseline-learning) after verification against implemented schemas, RFC docs, and private engine status.
+
+## [Unreleased] continued
+### Added
+- Reference implementation of externally verified side-effect ledger (`src/side_effect_ledger.py`) with state machine, idempotency, UNKNOWN recovery, and independent confirmation path. Addresses issue #13. Tests in `tests/test_side_effect_ledger.py` (7 passed).
