@@ -31,7 +31,7 @@ INPUT (host telemetry)
 
 ---
 
-## Live Ecosystem (2026-12-10)
+## Live Ecosystem (2026-12-11)
 
 | Repository | Layer | Version | Cadence |
 | --- | --- | --- | --- |
