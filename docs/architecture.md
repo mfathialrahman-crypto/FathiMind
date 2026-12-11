@@ -72,6 +72,10 @@ Solid arrows are active analysis paths. The optional Helix → Aether path is RF
 
 These four objects are the shared language. Implementation of `shared-contracts` freezes them as versioned schemas under `schemas/`.
 
+### Side-Effect Ledger (RFC-0003)
+
+External mutating actions use an additional contract (`schemas/side_effect.schema.json`) that requires independent destination evidence for CONFIRMED and treats unproven outcomes as UNKNOWN (not auto-retryable). See `docs/side_effect_ledger.md`.
+
 ## Non-goals
 
 - Merging the four repositories

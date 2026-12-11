@@ -41,6 +41,16 @@ Rollback:
 - **Risks:** Stale files. Reject evidence older than two runtime cycles.
 - **Rollback:** Ignore optional paths.
 
+## RFC-0003 — Externally verified side-effect ledger and UNKNOWN recovery
+
+- **Status:** accepted (schema + design notes 2026-12-11)
+- **Layer:** contract
+- **Summary:** Durable ledger entry for external side effects with independent verification and explicit UNKNOWN state.
+- **Motivation:** Local success claims are not proof of exactly-once external effect; timeouts must not cause blind retries.
+- **Proposal:** See `docs/rfc-0003-side-effect-ledger.md` and `schemas/side_effect.schema.json`. State machine includes CONFIRMED (verifier evidence required) and UNKNOWN (reconcile before any retry).
+- **Risks:** Providers without idempotency; over-strict verification. Mitigated by reconciliation + human review path.
+- **Rollback:** Schema is optional validation; existing flows unchanged.
+
 ## Completed targets (SovereignEvolution)
 
 shared-contracts, baseline-learning, cross-project-flow, live-envelope-ingest, project-factory.

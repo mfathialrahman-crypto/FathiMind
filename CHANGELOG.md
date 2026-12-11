@@ -5,6 +5,10 @@ All notable changes to the FathiMind handbook and shared contracts are documente
 The format is based on Keep a Changelog, and this project adheres to semantic versioning where applicable for the handbook.
 
 ## [Unreleased]
+### Added
+- RFC-0003 and `schemas/side_effect.schema.json`: externally verified side-effect ledger with UNKNOWN recovery state (addresses issue #13).
+- Design notes in `docs/side_effect_ledger.md`.
+
 ### Documented
 - Independent verification cycle (2026-12-08T10:17+04): Local clone of public MFR-Adaptive-Intelligence-Core-Pro (v2.2.15+pro). pytest 39/39 passed in 0.07s, coverage 99% (1 miss), mypy --strict clean. AGENTS.md review stamps refreshed and saved to main on FathiMind HQ and Core Pro. README ecosystem status aligned to 39 tests. No P0/P1 issues. Stability preserved. Continuous improvement active.
 - Independent verification cycle (2026-12-06T12:19+04): Full local clone verification of public MFR-Adaptive-Intelligence-Core-Pro (v2.2.10+pro). pytest 36/36 passed in 0.06s, coverage 99%, mypy --strict clean. AGENTS.md constitution review stamp refreshed to 2026-12-06 12:19 +04 and saved to main on FathiMind HQ and Core Pro. No P0/P1 issues detected. Stability preserved. Continuous improvement active.
