@@ -467,6 +467,8 @@ Primary references:
 
 FathiMind uses NIST SP 800-218 SSDF v1.1 as a practical security-engineering framework and shared vocabulary for this repository, contributors, suppliers, and private execution engines. This mapping is not a claim of formal NIST compliance or certification.
 
+The requirements in this section apply to changes within this repository only. Private execution engines may adopt stricter controls based on their own risk, architecture, and operating environment.
+
 **Priority practices for this repository**
 
 Apply the following practices as repository requirements when relevant to the change:
