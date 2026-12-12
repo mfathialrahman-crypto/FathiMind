@@ -358,7 +358,7 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-10 12:20 +04 (cycle: full ecosystem inspection. Public Core Pro verified locally (pytest 39/39, 98% cov, mypy clean). CI green. AGENTS.md refreshed and committed. No P0/P1. Stability preserved. Continuous cycle continues.)*
+*Last reviewed for PR reconciliation: 2026-12-12 (content-level reconciliation against main commit `7388bd741b1af5a9c2564272bf65ff1dd291eb1c`; advanced PR sections preserved. This stamp does not claim a fresh full-repository runtime or security audit.)*
 
 ## 24. CURRENT-STATE VERIFICATION
 
@@ -462,4 +462,40 @@ Primary references:
 - NIST SP 800-218 v1.1: https://csrc.nist.gov/pubs/sp/800/218/final
 - NIST SP 800-218 Rev. 1 draft: https://csrc.nist.gov/pubs/sp/800/218/r1/ipd
 - OWASP Top 10:2025: https://top10.owasp.org/
+
+## 30.1. OPERATIONAL SSDF ALIGNMENT
+
+FathiMind uses NIST SP 800-218 SSDF v1.1 as a practical security-engineering framework and shared vocabulary for this repository, contributors, suppliers, and private execution engines. This mapping is not a claim of formal NIST compliance or certification.
+
+**Priority practices for this repository**
+
+Apply the following practices as repository requirements when relevant to the change:
+
+- **PO.1 and PO.4:** Maintain applicable security requirements and define criteria for security checks.
+- **PS.1–PS.3:** Protect source code, verify release integrity, and archive/protect releases with appropriate component inventory and provenance evidence.
+- **PW.1:** Assess design risks proportionately; use threat modeling for material changes to architecture, trust boundaries, data flows, or privileges. Task **PW.1.1** is the threat/risk-modeling anchor.
+- **PW.5:** Apply secure coding practices; task **PW.5.1** is the secure-coding anchor.
+- **PW.7–PW.8:** Review human-readable code and test executable code using checks appropriate to the change.
+- **RV.1–RV.3:** Identify and confirm vulnerabilities, assess/prioritize/remediate them, and analyze root causes to prevent recurrence.
+
+For software-supply-chain changes, prioritize **PS.3.2** provenance collection and sharing where applicable. These identifiers name SSDF practices unless a task identifier is explicitly shown; they must not be misrepresented as a complete list of the 42 SSDF tasks.
+
+**Mapping to this constitution**
+
+- **PO.1 / PO.4:** Sections 1, 8, 24, and 26 — repository requirements, security checks, current-state evidence, and release criteria.
+- **PS.1–PS.3:** Sections 8, 26, and 29 — source protection, dependency/supply-chain review, release integrity, provenance, and evidence retention.
+- **PW.1:** Sections 5 and 8 — evidence-based root-cause work, threat modeling, trust boundaries, and secure design.
+- **PW.5 / PW.7 / PW.8:** Sections 6, 7, 8, 9, and 26 — secure implementation, review, regression testing, and release gates.
+- **RV.1–RV.3:** Sections 5, 8, 24, and 29 — vulnerability identification, risk assessment, remediation, root-cause analysis, and evidence-based closure.
+- **External effects and auditability:** Sections 28 and 29 — independent verification, reconciliation, and evidence tied to an exact commit.
+
+**Operational enforcement**
+
+1. Evidence and the existing release gates in Sections 26 and 29 are the enforcement mechanism; a framework reference alone is not evidence of implementation.
+2. Each change must identify applicable practices and link the resulting evidence to the exact commit. Record non-applicability briefly when a practice does not fit the change.
+3. Block release for unresolved critical risks, failed mandatory checks, or missing required evidence under Section 26.
+4. Record exceptions with scope, rationale, risk owner, compensating controls, and review conditions. An exception does not convert a failed check into a pass.
+5. Apply other SSDF practices according to product risk, architecture, dependencies, and threat model. Avoid checklist-only compliance claims.
+
+Use SSDF as a practical engineering baseline and shared vocabulary with suppliers and private engines. Do not claim that this mapping implements every SSDF task or establishes certification/compliance.
 
