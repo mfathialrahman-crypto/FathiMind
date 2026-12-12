@@ -140,7 +140,7 @@ Rules:
 - Before sensitive features, perform lightweight threat modeling: assets, trust boundaries, threat actors, abuse cases, likely impact, and mitigations.
 - Review GitHub Actions permissions using least privilege; pin third-party actions to immutable commit SHAs where practical; review workflow triggers, untrusted pull-request code, artifact handling, dependency updates, and secret exposure.
 - Where release packaging supports it, record dependency inventory/SBOM and build or artifact provenance.
-- Use OWASP Top 10:2025 as an awareness checklist for applicable web-application risks, not as a complete security standard or a substitute for project-specific threat modeling.
+- Review the applicable OWASP Top 10:2025 categories: A01 Broken Access Control; A02 Security Misconfiguration; A03 Software Supply Chain Failures; A04 Cryptographic Failures; A05 Injection; A06 Insecure Design; A07 Authentication Failures; A08 Software or Data Integrity Failures; A09 Security Logging and Alerting Failures; A10 Mishandling of Exceptional Conditions. Treat this as an awareness checklist, not a complete security standard or a substitute for project-specific threat modeling.
 - Security findings must include evidence, affected scope, severity rationale, remediation, and verification status.
 
 ## 9. TESTING
@@ -453,7 +453,7 @@ Reference patterns: [OpenAI Agents SDK — Human in the loop](https://openai.git
 
 Use these sources as practical baselines and tailor them to the actual product and risk:
 
-- **NIST SP 800-218 SSDF v1.1 (final):** map relevant work to Prepare the Organization (PO), Protect the Software (PS), Produce Well-Secured Software (PW), and Respond to Vulnerabilities (RV). Treat the framework as risk-based guidance, not a box-ticking exercise.
+- **NIST SP 800-218 SSDF v1.1 (final):** map relevant work to its four practice groups: Prepare the Organization (PO: security requirements, roles, toolchains, check criteria, and secure development environments); Protect the Software (PS: protect code, verify third-party components, and secure build/package processes); Produce Well-Secured Software (PW: secure design, code, review, testing, and hardened releases); and Respond to Vulnerabilities (RV: identify, assess, prioritize, remediate, and learn from vulnerabilities). Apply the tasks proportionately to project risk; this is not a box-ticking exercise.
 - **NIST SP 800-218 Rev. 1 (v1.2):** the NIST publication page lists this revision as a draft; monitor it, but do not describe draft guidance as a finalized requirement.
 - **OWASP Top 10:2025:** use its current risk categories as a web-application awareness checklist. It does not cover every application, infrastructure, AI, or operational threat.
 
