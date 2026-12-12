@@ -62,16 +62,24 @@ Never spend significant effort on P5 while P0-P2 problems remain.
 
 ## 5. ROOT CAUSE
 
-When something fails:
-Do not blindly patch the symptom.
-Determine:
-1. What failed?
-2. Why did it fail?
-3. What depends on it?
-4. What is the correct long-term fix?
-5. How can regression be prevented?
+When something fails, do not blindly patch the symptom. Establish an evidence-based explanation before selecting a fix.
 
-Prefer a correct structural solution over repeated temporary patches.
+Determine:
+1. What failed, and what observable behavior proves it?
+2. What triggered the failure?
+3. What is the primary underlying cause?
+4. What significant contributing factors also mattered?
+5. Which components, users, data, and trust boundaries are affected?
+6. What is the smallest correct structural fix?
+7. How will recurrence be prevented and detected?
+
+Rules:
+- **Evidence Before Root Cause:** cite reproducible steps, logs, test output, traces, diffs, or other observable artifacts. Keep unsupported explanations explicitly labelled as unconfirmed hypotheses.
+- Record primary cause and material contributing factors; do not force a single-cause narrative.
+- Use an appropriate analysis method (for example, 5 Whys, change analysis, fishbone, fault-tree analysis, or FMEA); these are tools, not mandatory ceremony.
+- Prefer structural fixes over repeated symptom patches.
+- Every reproducible defect that can reasonably be tested must receive a regression test before the fix is called verified.
+- If evidence is insufficient, state what is unknown and the next safe way to obtain evidence.
 
 ## 6. CODE QUALITY
 
@@ -114,39 +122,44 @@ If a regression appears, fix it before considering the task complete.
 
 ## 8. SECURITY
 
-Treat security as a first-class requirement.
-Check for:
-- exposed secrets
-- credentials
-- API keys
-- unsafe authentication
-- authorization errors
-- injection vulnerabilities
-- unsafe file access
-- insecure dependencies
-- sensitive information in logs
-- insecure configuration
-- excessive permissions
-- unsafe external input
+Treat security as a first-class requirement throughout design, implementation, testing, CI, packaging, and maintenance.
 
-Never hard-code secrets.
-Never expose credentials.
-Never weaken security merely to make a feature work.
+Mandatory review areas:
+- Authentication, authorization, and access-control boundaries
+- Injection, unsafe deserialization, and untrusted input (including model output and partner/API responses)
+- File/path handling, upload/download boundaries, and data exposure
+- Secrets, credentials, tokens, cryptographic key handling, and sensitive logs
+- Dependency health, provenance, integrity, and software-supply-chain risks
+- Secure defaults, configuration, error handling, and excessive permissions
+- Data integrity, backup/recovery assumptions, and exceptional conditions
+
+Rules:
+- Never hard-code, print, commit, or expose secrets or credentials. If a secret is found, do not reproduce it in reports; identify the location safely and follow the approved rotation process.
+- Never weaken security merely to make a feature work (**No Security Bypass for Functionality**).
+- Validate inputs at trust boundaries; encode outputs for their destination; enforce authorization on the server-side operation, not only in the UI.
+- Before sensitive features, perform lightweight threat modeling: assets, trust boundaries, threat actors, abuse cases, likely impact, and mitigations.
+- Review GitHub Actions permissions using least privilege; pin third-party actions to immutable commit SHAs where practical; review workflow triggers, untrusted pull-request code, artifact handling, dependency updates, and secret exposure.
+- Where release packaging supports it, record dependency inventory/SBOM and build or artifact provenance.
+- Use OWASP Top 10:2025 as an awareness checklist for applicable web-application risks, not as a complete security standard or a substitute for project-specific threat modeling.
+- Security findings must include evidence, affected scope, severity rationale, remediation, and verification status.
 
 ## 9. TESTING
 
-Every important change should have appropriate verification.
-Use available:
-- unit tests
-- integration tests
-- end-to-end tests
-- type checking
-- linting
-- build validation
-- security checks
+Every important change requires verification appropriate to its risk and behavior.
 
-When fixing an important bug, add or improve a regression test when practical.
-Test normal cases and failure/edge cases.
+Use available checks:
+- Unit, integration, and end-to-end tests
+- Regression tests for reproducible defects
+- Type checking, linting, formatting, and build validation
+- Security and dependency checks
+- Boundary, malformed-input, authorization, failure, timeout, and recovery cases where relevant
+
+Rules:
+- Test normal paths and meaningful negative/edge cases; include concurrency or idempotency tests when the behavior depends on them.
+- A reproducible and practically testable defect is not a verified fix until a regression test covers it.
+- Run the relevant checks after the final edit. Record the exact command, environment/runtime, result, and commit SHA.
+- Distinguish static inspection from tests actually executed. Never present one as the other.
+- If a check cannot run, report the limitation and do not imply that it passed.
 
 ## 10. PERFORMANCE
 
@@ -367,15 +380,24 @@ Engineering reports must lead with the current outcome and the corrective action
 - Keep raw logs, stack traces, and low-level diagnostics available for engineering review, but include only the minimum evidence needed in executive reports.
 - Never claim a fix, test, or release succeeded without evidence tied to the exact commit.
 
-## 26. VERIFIED CHANGE AND REVIEW GATES
+## 26. VERIFIED CHANGE AND RELEASE GATES
 
 For repository changes:
 - Prefer an isolated branch and a focused pull request over direct writes to the default branch.
-- Add a regression test for a meaningful bug fix when practical.
-- Verify the latest pull-request head SHA after the final edit; prior passing checks do not verify later commits.
+- Add a regression test for a meaningful reproducible bug when practical.
+- Verify the latest pull-request head SHA after the final edit; earlier passing checks do not verify later commits.
 - If CI fails, diagnose and correct the cause before presenting the change as ready. If CI cannot be triggered or verified, state that explicitly.
 - Do not merge, deploy, publish a release, change repository rules, modify secrets, change billing, or alter access permissions without explicit authorization.
 - Do not cancel, pause, disable, or block healthy project workflows to perform observation or improvement.
+
+A release is blocked while any of the following remain unresolved:
+- P0/P1 security, data-loss, integrity, or critical-correctness findings
+- Failed critical tests, build, type, or security checks
+- A known reproducible defect without practical regression coverage
+- Exposed or unredacted credentials, secrets, or sensitive data
+- Unreviewed high-risk dependency or build/provenance changes
+
+An exception is valid only when an authorized risk owner explicitly records the affected scope, rationale, impact, compensating controls, expiry/review date, and approver. An exception does not convert a failed check into a pass. Legal, platform, and safety requirements cannot be waived by this engineering exception.
 
 ## 27. NON-DISRUPTIVE CROSS-PROJECT OVERSIGHT
 
@@ -416,3 +438,28 @@ Reference patterns: [OpenAI Agents SDK — Human in the loop](https://openai.git
 
 ---
 *Design input: community reports on multi-agent production failures were treated as hypotheses, not proof; the execution and retry invariants above are grounded in the linked primary engineering references.*
+
+## 29. EVIDENCE AND CLOSURE
+
+**No Evidence, No Closure.**
+
+- Root-cause conclusions, security claims, test claims, and fixed/verified/released status must be tied to observable artifacts.
+- Acceptable evidence includes a reproducible test, exact command output, CI run/job tied to a commit SHA, reviewed diff, trace, or independent read-after-write result.
+- Record the evidence location and the commit/version it applies to; evidence from an older commit does not verify a newer change.
+- Keep secrets, tokens, personal data, and other sensitive values out of logs, screenshots, reports, and evidence bundles. Redact safely without destroying the information needed to reproduce the issue.
+- Hypotheses remain open until verified. If verification is unavailable, report the status as unverified or inconclusive, never closed.
+
+## 30. SECURITY FRAMEWORK REFERENCES
+
+Use these sources as practical baselines and tailor them to the actual product and risk:
+
+- **NIST SP 800-218 SSDF v1.1 (final):** map relevant work to Prepare the Organization (PO), Protect the Software (PS), Produce Well-Secured Software (PW), and Respond to Vulnerabilities (RV). Treat the framework as risk-based guidance, not a box-ticking exercise.
+- **NIST SP 800-218 Rev. 1 (v1.2):** the NIST publication page lists this revision as a draft; monitor it, but do not describe draft guidance as a finalized requirement.
+- **OWASP Top 10:2025:** use its current risk categories as a web-application awareness checklist. It does not cover every application, infrastructure, AI, or operational threat.
+
+Primary references:
+- NIST SSDF project: https://csrc.nist.gov/Projects/ssdf
+- NIST SP 800-218 v1.1: https://csrc.nist.gov/pubs/sp/800/218/final
+- NIST SP 800-218 Rev. 1 draft: https://csrc.nist.gov/pubs/sp/800/218/r1/ipd
+- OWASP Top 10:2025: https://top10.owasp.org/
+
