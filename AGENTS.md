@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-12 10:17 +04 (cycle: independent full-repo inspection. AGENTS.md constitution verified present and aligned. CI green on main. No P0/P1 issues detected. Continuous improvement cycle active. File saved and updated on main.)*
+*Last reviewed and confirmed in repository: 2026-12-12 12:19 +04 (cycle: full-repo inspection via GitHub tools. AGENTS.md constitution verified present, enhanced with section 23, and updated. No P0/P1 issues detected in HQ handbook. Continuous improvement cycle active. File saved on branch update-agents-md-review-2026-12-12.)*
