@@ -156,12 +156,11 @@ Initial production launch is L0. L1 follows after ingestion and evidence quality
 
 The connected Cloudflare account currently records only `user:read`, `offline_access`, and `account:read`. Read attempts for Workers and Durable Objects are denied because the connection lacks an accepted Workers scope.
 
-For the initial inventory and eventual isolated Worker/Queue/DO implementation, request the narrowest scope set supported by the consent screen:
+**Phase A needs only Workers Metadata Read-Only** (`workers-scripts.metadata_read`). The current Cloudflare API specification accepts this scope for listing Worker scripts, Durable Object namespaces, and Queues, and for reading relevant metadata such as schedules and settings. It does not grant permission to edit or deploy Worker code.
 
-- **Workers Editor** (`workers-scripts.edit`) — required for managing the Worker and its bindings; this is the first implementation scope to request.
-- If the account's consent flow offers narrower read-only access and inventory is the only action, use **Workers Scripts Read** (`workers-scripts.read`) or **Workers Metadata Read-Only** (`workers-scripts.metadata_read`) first, then request Workers Editor only when staging deployment is approved.
+Do not grant Workers Editor yet. Request **Workers Editor** (`workers-scripts.edit`) only after the read-only inventory is complete and the staging deployment phase is explicitly approved.
 
-Do not request Workers Admin, Account Administrator, DNS, Billing, D1, KV, Workers AI, or unrelated product scopes for Phase A. Add Queue-specific scopes only if the exact Queue endpoints require them and the design reaches that phase.
+Do not request Workers Admin, Account Administrator, DNS, Billing, D1, KV, Workers AI, or unrelated product scopes for Phase A. If a later phase needs an additional service-specific scope, request only that scope after verifying the exact endpoint requirement.
 
 ## 12. Risks and mitigations
 
