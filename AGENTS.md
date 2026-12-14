@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-14 03:20 +04. Cycle: full remote inspection of FathiMind HQ + public Core Pro. Constitution synchronized. Core Pro local tests: 43/43 pass, 99% cov. RFC-0003 side-effect ledger accepted; implementation on private engines remains highest next value (isolated branch). Open draft PRs noted. No P0/P1. File updated and saved on main.*
+*Last reviewed and confirmed: 2026-12-14 04:23 +04. Cycle: remote inspection of FathiMind HQ + public Core Pro. Detected version drift (HQ README claimed 2.2.18+pro; Core Pro at 2.2.19+pro with 43/43 tests, 99% cov). Synced README and refreshed constitution note. AGENTS.md already present and synchronized. No P0/P1. File updated and saved on branch for PR.*
