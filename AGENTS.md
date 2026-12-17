@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-17 16:20 +04. Cycle: fresh remote inspection of HQ (README, CI, schemas, docs, SECURITY) + confirmation of public Core Pro v2.2.22+pro. AGENTS.md constitution verified present and synchronized (incl. §23). No P0/P1. Stability preserved. File updated and saved on main.*
+*Last reviewed and confirmed: 2026-12-17 17:29 +04. Cycle: full remote inspection of FathiMind HQ + MFR-Adaptive-Intelligence-Core-Pro (v2.2.22+pro, CI matrix 3.10-3.13, AGENTS.md present, zero-dep MIT, decision layer with CI-width risk). No P0/P1. Stability preserved. File updated and saved on main.*
