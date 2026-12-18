@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-18 03:18 +04. Cycle: remote inspection of FathiMind HQ. AGENTS.md refreshed and committed to main. No local clones available for full test suite; remote tree verified. Stability preserved.*
+*Last reviewed and confirmed: 2026-12-18 15:17 +04. Cycle: remote inspection of FathiMind HQ. AGENTS.md constitution confirmed present and refreshed. Public Core Pro version aligned to 2.2.25+pro in README. No local clones available for full test suite; remote tree verified. No P0/P1 issues. Stability preserved.*
