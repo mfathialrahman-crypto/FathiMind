@@ -161,7 +161,7 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
       root_key_id: "unregistered-root", decision_id: newId(), nonce: newId(),
       issued_at: Date.now(), expires_at: Date.now() + 30_000,
       action: "merge_main", target: "mfathialrahman-crypto/FathiMind",
-      payload_sha256: "0".repeat(64), policy_version: "sqra-policy-0.4.0", decision: "approve"
+      payload_sha256: "0".repeat(64), policy_version: "sqra-policy-0.4.0", policy_digest: "0".repeat(64), decision: "approve"
     };
     const r = await api("/v1/root/dispatch", {
       method: "POST", body: { signed: { decision, signature: "ZmFrZQ" }, payload: { merge: true } }
