@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { isRootReservedAction, verifyRootDecisionFromRegistry, type SignedRootDecision } from "./root-authority";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -7,7 +8,7 @@ const ACTIONS = new Set(["read", "write", "send", "delete", "transfer"]);
 const VERIFIER_ID = "sqra-destination-readback-v2";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-type Env = { POLICY_JSON: string; AGENT_TOKEN_HASHES: string; OPERATOR_TOKEN_HASHES: string; PERMIT_SIGNING_SECRET: string };
+type Env = { POLICY_JSON: string; AGENT_TOKEN_HASHES: string; OPERATOR_TOKEN_HASHES: string; PERMIT_SIGNING_SECRET: string; ROOT_TRUST_REGISTRY_JSON: string };
 type Policy = {
   version: string; request_ttl_seconds: number; permit_ttl_seconds: number;
   agents: Record<string, { actions: string[]; destinations: string[]; classifications: string[] }>;
@@ -261,6 +262,34 @@ export class SandboxVerifier extends DurableObject<Env> {
   }
 }
 
+
+export class RootReplayLedger extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS root_claims (decision_id TEXT PRIMARY KEY, nonce TEXT UNIQUE NOT NULL, expires_at INTEGER NOT NULL)");
+  }
+  async fetch(req: Request): Promise<Response> {
+    if (req.method !== "POST" || new URL(req.url).pathname !== "/claim") return reject("not_found", 404);
+    let b: Record<string, unknown>;
+    try { b = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
+    if (typeof b.decision_id !== "string" || !/^[0-9a-f-]{36}$/i.test(b.decision_id) ||
+        typeof b.nonce !== "string" || !/^[0-9a-f-]{36}$/i.test(b.nonce) ||
+        typeof b.expires_at !== "number" || !Number.isSafeInteger(b.expires_at) ||
+        b.expires_at <= Date.now() || b.expires_at > Date.now() + 120_000) return reject("root_claim_invalid", 400);
+    return this.ctx.blockConcurrencyWhile(async () => {
+      try {
+        this.ctx.storage.transactionSync(() => this.ctx.storage.sql.exec(
+          "INSERT INTO root_claims(decision_id,nonce,expires_at) VALUES(?,?,?)",
+          b.decision_id as string, b.nonce as string, b.expires_at as number
+        ));
+        return respond({ claimed: true }, 201);
+      } catch {
+        return reject("root_decision_replay", 409);
+      }
+    });
+  }
+}
+
 export class PolicyCoordinator extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -461,6 +490,38 @@ export default {
       let version: string | null = null; try { version = getPolicy(env).version; } catch { /* locked */ }
       const ready = !!(version && env.AGENT_TOKEN_HASHES && env.OPERATOR_TOKEN_HASHES && env.PERMIT_SIGNING_SECRET);
       return respond({ service: "MFR-SQRA Policy Gate", version: "0.4.0", status: ready ? "ok" : "locked", mode: "sandbox-only", policy_version: version, production_adapters: false });
+    }
+
+    if (req.method === "POST" && u.pathname === "/v1/root/dispatch") {
+      let b: Record<string, unknown>;
+      try { b = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
+      const signed = b.signed as SignedRootDecision | undefined;
+      if (!signed?.decision || !isRootReservedAction(signed.decision.action) || !("payload" in b)) return reject("root_decision_invalid", 400);
+      let policy: Policy, payloadHash: string;
+      try { policy = getPolicy(env); payloadHash = await sha(canonical(b.payload as Json)); }
+      catch { return reject("root_policy_or_payload_invalid", 400); }
+      const expected = {
+        rootKeyId: signed.decision.root_key_id,
+        target: "mfathialrahman-crypto/FathiMind",
+        action: signed.decision.action,
+        payloadSha256: payloadHash,
+        policyVersion: policy.version
+      };
+      const verified = await verifyRootDecisionFromRegistry(signed, env.ROOT_TRUST_REGISTRY_JSON || "", expected);
+      if (!verified) {
+        try { await writeEvidence(ctx, makeEvent("root-denied:" + crypto.randomUUID(), "root_decision_rejected", "root:verifier", "root", { action: signed.decision.action, key_id: signed.decision.root_key_id, reason: "untrusted_or_invalid_root_decision" })); }
+        catch { return reject("evidence_vault_unavailable", 503); }
+        return reject("root_decision_invalid_or_untrusted", 403, { side_effects: false });
+      }
+      const ledger = ctx.exports.RootReplayLedger.getByName("sqra-root-replay-ledger-v1");
+      const claim = await ledger.fetch(new Request("https://root-ledger.internal/claim", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ decision_id: signed.decision.decision_id, nonce: signed.decision.nonce, expires_at: signed.decision.expires_at })
+      }));
+      if (!claim.ok) return reject(claim.status === 409 ? "root_decision_replay" : "root_replay_ledger_unavailable", claim.status);
+      try { await writeEvidence(ctx, makeEvent("root-accepted:" + signed.decision.decision_id, "root_decision_verified_no_adapter", "root:verifier", "root", { action: signed.decision.action, key_id: signed.decision.root_key_id, payload_sha256: payloadHash })); }
+      catch { return reject("evidence_vault_unavailable", 503); }
+      return reject("reserved_action_not_implemented", 501, { decision_verified: true, side_effects: false, action: signed.decision.action });
     }
     const coordinator = ctx.exports.PolicyCoordinator.getByName("sqra-policy-authority-v1");
     if (req.method === "POST" && u.pathname === "/v1/requests") {
