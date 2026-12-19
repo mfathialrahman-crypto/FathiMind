@@ -1,5 +1,5 @@
 import { SELF } from "cloudflare:test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const AGENT = "sqra-local-test-agent-token-v1";
 const OPERATOR = "sqra-local-test-operator-token-v1";
@@ -61,6 +61,19 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
     expect(blocked.data.state).toBe("APPROVAL_PENDING");
   });
 
+  it("rejects approval after the request expiry window", async () => {
+    const created = await create("write");
+    const id = String(created.data.request_id);
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.now() + 301_000);
+      const expired = await approve(id);
+      expect(expired.response.status).toBe(410);
+      expect(expired.data.error).toBe("request_expired");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("invalidates approval when the payload changes", async () => {
     const payload = { amount: 10, note: "original" };
     const created = await create("send", payload);
