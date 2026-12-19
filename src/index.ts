@@ -295,7 +295,7 @@ export class PolicyCoordinator extends DurableObject<Env> {
     const classification = p.destination_classification[destination];
     const riskTier = classification === "restricted" ? "critical" : ["delete", "transfer", "send"].includes(action) || classification === "confidential" ? "high" : classification === "internal" || action === "write" ? "moderate" : "low";
     if (!principal || !principal.actions.includes(action) || !principal.destinations.includes(destination) || !classification || !principal.classifications.includes(classification)) {
-      const reason = !principal ? "agent_not_registered" : !principal.actions.includes(action) ? "action_not_allowed" : "destination_not_allowed";
+      const reason = !principal ? "agent_not_registered" : !principal.actions.includes(action) ? "action_not_allowed" : !principal.destinations.includes(destination) ? "destination_not_allowed" : !classification ? "destination_classification_missing" : "data_classification_not_allowed";
       const id = crypto.randomUUID();
       try { await writeEvidence(this.ctx, makeEvent("deny:" + id, "policy_denied", agent_id, id, { action, destination, reason, payload_hash: hash, policy_version: p.version })); }
       catch { return reject("evidence_vault_unavailable", 503); }
