@@ -5,7 +5,7 @@ export type RootDecision = {
   audience: "mfr-sqra-control-plane";
   root_key_id: string; decision_id: string; nonce: string;
   issued_at: number; expires_at: number; action: RootDecisionAction;
-  target: string; payload_sha256: string; policy_version: string;
+  target: string; payload_sha256: string; policy_version: string; policy_digest: string;
   decision: "approve" | "deny";
 };
 export type SignedRootDecision = { decision: RootDecision; signature: string };
@@ -32,14 +32,14 @@ export function canonicalJson(value: unknown): string {
 }
 export async function verifyRootDecision(
   signed: SignedRootDecision, publicJwk: JsonWebKey,
-  expected: { rootKeyId: string; target: string; action: RootDecisionAction; payloadSha256: string; policyVersion: string },
+  expected: { rootKeyId: string; target: string; action: RootDecisionAction; payloadSha256: string; policyVersion: string; policyDigest: string },
   now = Date.now()
 ): Promise<boolean> {
   try {
     const d = signed.decision;
     if (!d || d.protocol !== "mfr-sqra-root-v1" || d.audience !== "mfr-sqra-control-plane" || !isRootReservedAction(d.action)) return false;
     if (d.root_key_id !== expected.rootKeyId || d.target !== expected.target || d.action !== expected.action) return false;
-    if (d.payload_sha256 !== expected.payloadSha256 || d.policy_version !== expected.policyVersion || d.decision !== "approve") return false;
+    if (d.payload_sha256 !== expected.payloadSha256 || d.policy_version !== expected.policyVersion || d.policy_digest !== expected.policyDigest || d.decision !== "approve") return false;
     if (!/^[0-9a-f-]{36}$/i.test(d.decision_id) || !/^[0-9a-f-]{36}$/i.test(d.nonce)) return false;
     if (!Number.isSafeInteger(d.issued_at) || !Number.isSafeInteger(d.expires_at)) return false;
     if (d.expires_at <= now || d.issued_at > now + 30_000 || d.expires_at - d.issued_at > 120_000 || d.issued_at > d.expires_at) return false;
@@ -93,7 +93,7 @@ export async function resolveTrustedRootKey(
 export async function verifyRootDecisionFromRegistry(
   signed: SignedRootDecision,
   registryJson: string,
-  expected: { rootKeyId: string; target: string; action: RootDecisionAction; payloadSha256: string; policyVersion: string },
+  expected: { rootKeyId: string; target: string; action: RootDecisionAction; payloadSha256: string; policyVersion: string; policyDigest: string },
   now = Date.now()
 ): Promise<boolean> {
   const trustedKey = await resolveTrustedRootKey(registryJson, expected.rootKeyId, now);
