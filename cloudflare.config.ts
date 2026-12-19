@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => {
           ? bindings.text(JSON.stringify({ "demo-agent": sha256(AGENT_TEST_TOKEN), "public-only-agent": sha256("sqra-local-public-only-agent-token-v1") }))
           : bindings.secret(),
         OPERATOR_TOKEN_HASHES: testMode
-          ? bindings.text(JSON.stringify({ "root-operator-01": sha256(OPERATOR_TEST_TOKEN) }))
+          ? bindings.text(JSON.stringify({ "sandbox-operator-01": sha256(OPERATOR_TEST_TOKEN) }))
           : bindings.secret(),
         PERMIT_SIGNING_SECRET: testMode
           ? bindings.text("local-test-only-signing-secret-do-not-deploy")
