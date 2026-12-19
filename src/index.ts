@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
-import { isRootReservedAction, verifyRootDecisionFromRegistry, type SignedRootDecision } from "./root-authority";
+import { verifyRootDecisionFromRegistry, type SignedRootDecision } from "./root-authority";
+import { isRootReservedAction } from "./sovereign-model";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -8,7 +9,7 @@ const ACTIONS = new Set(["read", "write", "send", "delete", "transfer"]);
 const VERIFIER_ID = "sqra-destination-readback-v2";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-type Env = { POLICY_JSON: string; AGENT_TOKEN_HASHES: string; OPERATOR_TOKEN_HASHES: string; PERMIT_SIGNING_SECRET: string; ROOT_TRUST_REGISTRY_JSON: string };
+type Env = { POLICY_JSON: string; AGENT_TOKEN_HASHES: string; OPERATOR_TOKEN_HASHES: string; PERMIT_SIGNING_SECRET: string; ROOT_TRUST_REGISTRY_JSON: string; SQRA_TEST_MODE: string };
 type Policy = {
   version: string; request_ttl_seconds: number; permit_ttl_seconds: number;
   agents: Record<string, { actions: string[]; destinations: string[]; classifications: string[] }>;
@@ -148,7 +149,8 @@ function publicRequest(r: RequestRow): Record<string, unknown> {
     failure_code: r.failure_code
   };
 }
-async function writeEvidence(ctx: DurableObjectState, e: Evidence): Promise<void> {
+type EvidenceExportContext = { exports: { EvidenceVault: { getByName(name: string): { fetch(request: Request): Promise<Response> } } } };
+async function writeEvidence(ctx: EvidenceExportContext, e: Evidence): Promise<void> {
   const vault = ctx.exports.EvidenceVault.getByName("sqra-evidence-v1");
   const r = await vault.fetch(new Request("https://vault.internal/append", {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(e)
@@ -492,6 +494,15 @@ export default {
       return respond({ service: "MFR-SQRA Policy Gate", version: "0.4.0", status: ready ? "ok" : "locked", mode: "sandbox-only", policy_version: version, production_adapters: false });
     }
 
+
+    if (env.SQRA_TEST_MODE === "true" && req.method === "POST" && u.pathname === "/_test/root-replay/claim") {
+      const ledger = ctx.exports.RootReplayLedger.getByName("sqra-test-root-replay-ledger");
+      let body: Record<string, unknown>;
+      try { body = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
+      return ledger.fetch(new Request("https://root-ledger.internal/claim", {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body)
+      }));
+    }
     if (req.method === "POST" && u.pathname === "/v1/root/dispatch") {
       let b: Record<string, unknown>;
       try { b = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
