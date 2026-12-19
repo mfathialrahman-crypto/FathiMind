@@ -213,8 +213,8 @@ export class SandboxLedger extends DurableObject<Env> {
         return respond({ receipt }, 201);
       });
     }
-    const m = u.pathname.match(/^\\/receipts\\/([0-9a-f-]{36})$/i);
-    if (req.method === "GET" && m) { const old = list(this.ctx.storage.sql.exec<{ receipt: string }>("SELECT receipt FROM ledger_effects WHERE request_id=?", m[1]!))[0]; return old ? respond({ receipt: JSON.parse(old.receipt) }) : reject("receipt_not_found", 404); }
+    const receiptId = u.pathname.startsWith("/receipts/") ? u.pathname.slice("/receipts/".length) : "";
+    if (req.method === "GET" && /^[0-9a-f-]{36}$/i.test(receiptId)) { const old = list(this.ctx.storage.sql.exec<{ receipt: string }>("SELECT receipt FROM ledger_effects WHERE request_id=?", receiptId))[0]; return old ? respond({ receipt: JSON.parse(old.receipt) }) : reject("receipt_not_found", 404); }
     return reject("not_found", 404);
   }
 }
