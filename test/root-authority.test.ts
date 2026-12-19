@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { canonicalJson, rootPublicKeyFingerprint, resolveTrustedRootKey, verifyRootDecision, verifyRootDecisionFromRegistry, type RootDecision, type SignedRootDecision } from "../src/root-authority";
-const expected = { rootKeyId: "root-key-01", target: "mfathialrahman-crypto/FathiMind", action: "merge_main" as const, payloadSha256: "a".repeat(64), policyVersion: "sqra-policy-0.3.0" };
+const expected = { rootKeyId: "root-key-01", target: "mfathialrahman-crypto/FathiMind", action: "merge_main" as const, payloadSha256: "a".repeat(64), policyVersion: "sqra-policy-0.3.0", policyDigest: "c".repeat(64) };
 const uuid = () => crypto.randomUUID();
 async function fixture(overrides: Partial<RootDecision> = {}) {
   const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const publicJwk = await crypto.subtle.exportKey("jwk", pair.publicKey); const now = Date.now();
-  const decision: RootDecision = { protocol: "mfr-sqra-root-v1", audience: "mfr-sqra-control-plane", root_key_id: expected.rootKeyId, decision_id: uuid(), nonce: uuid(), issued_at: now, expires_at: now + 60_000, action: expected.action, target: expected.target, payload_sha256: expected.payloadSha256, policy_version: expected.policyVersion, decision: "approve", ...overrides };
+  const decision: RootDecision = { protocol: "mfr-sqra-root-v1", audience: "mfr-sqra-control-plane", root_key_id: expected.rootKeyId, decision_id: uuid(), nonce: uuid(), issued_at: now, expires_at: now + 60_000, action: expected.action, target: expected.target, payload_sha256: expected.payloadSha256, policy_version: expected.policyVersion, policy_digest: expected.policyDigest, decision: "approve", ...overrides };
   const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, pair.privateKey, new TextEncoder().encode(canonicalJson(decision)));
   let binary = ""; for (const byte of new Uint8Array(signature)) binary += String.fromCharCode(byte);
   const signed: SignedRootDecision = { decision, signature: btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/u, "") };
