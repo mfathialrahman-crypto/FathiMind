@@ -67,7 +67,7 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
     const id = String(created.data.request_id);
     const approval = await approve(id);
     expect(approval.response.status).toBe(200);
-    expect(approval.data.approved_by).toBe("operator:root-operator-01");
+    expect(approval.data.approved_by).toBe("operator:sandbox-operator-01");
     expect(approval.data.risk_tier).toBe("high");
     const changed = await dispatch(id, { amount: 1000, note: "tampered" });
     expect(changed.response.status).toBe(409);
