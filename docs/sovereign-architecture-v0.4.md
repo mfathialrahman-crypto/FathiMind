@@ -50,7 +50,7 @@ PROJECTS / CONNECTORS / SANDBOX DESTINATIONS
 
 1. **Named operator principals:** operator bearer tokens are mapped to explicit principal IDs using a hash map. Approval evidence records `operator:<principal-id>`; the generic `operator:authenticated` identity is removed.
 2. **Full policy fingerprint:** the canonical complete policy document is SHA-256 fingerprinted at request creation and re-hashed before dispatch. A policy change invalidates an outstanding approval even if the version string was mistakenly left unchanged.
-3. **Data classification:** destination classification is assigned by trusted deployment policy, not declared by the requesting agent. Agent identity must include that classification in its allowed scope. Current sandbox destination is classified `internal`.
+3. **Data classification:** destination classification is assigned by trusted deployment policy, not declared by the requesting agent. Agent identity must include that classification in its allowed scope. Current sandbox destination is classified `internal`; a public-only test principal is denied.
 4. **Risk tier:** requests expose a derived tier (low/moderate/high/critical) using data classification and action sensitivity. Classification and risk are recorded with the request evidence.
 5. **Independent sandbox destination store:** execution is now mediated by a dedicated `SandboxLedger` Durable Object. The read-only verifier queries that destination store directly; it no longer reads the executor's private receipt table. This is independent storage/read-back within the same Cloudflare account, not an independent external provider.
 6. **CI coverage:** feature branches under `feat/sqra-*` trigger the non-deploy verification workflow.
