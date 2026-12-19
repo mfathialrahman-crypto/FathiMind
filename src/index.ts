@@ -497,15 +497,16 @@ export default {
       try { b = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
       const signed = b.signed as SignedRootDecision | undefined;
       if (!signed?.decision || !isRootReservedAction(signed.decision.action) || !("payload" in b)) return reject("root_decision_invalid", 400);
-      let policy: Policy, payloadHash: string;
-      try { policy = getPolicy(env); payloadHash = await sha(canonical(b.payload as Json)); }
+      let policy: Policy, payloadHash: string, policyDigest: string;
+      try { policy = getPolicy(env); payloadHash = await sha(canonical(b.payload as Json)); policyDigest = await sha(canonical(policy as unknown as Json)); }
       catch { return reject("root_policy_or_payload_invalid", 400); }
       const expected = {
         rootKeyId: signed.decision.root_key_id,
         target: "mfathialrahman-crypto/FathiMind",
         action: signed.decision.action,
         payloadSha256: payloadHash,
-        policyVersion: policy.version
+        policyVersion: policy.version,
+        policyDigest
       };
       const verified = await verifyRootDecisionFromRegistry(signed, env.ROOT_TRUST_REGISTRY_JSON || "", expected);
       if (!verified) {
