@@ -88,7 +88,7 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
     const executed = await dispatch(id, payload);
     expect(executed.response.status).toBe(200);
     expect(executed.data.state).toBe("CONFIRMED");
-    expect(executed.data.verifier_id).toBe("sqra-independent-read-verifier-v1");
+    expect(executed.data.verifier_id).toBe("sqra-destination-readback-v2");
     expect(executed.data.receipt_id).toBeTruthy();
     expect(executed.data.sandbox_only).toBe(true);
   });
