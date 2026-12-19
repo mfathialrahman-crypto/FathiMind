@@ -4,7 +4,7 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 const MAX_BODY = 16 * 1024;
 const ACTIONS = new Set(["read", "write", "send", "delete", "transfer"]);
-const VERIFIER_ID = "sqra-independent-read-verifier-v1";
+const VERIFIER_ID = "sqra-destination-readback-v2";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Env = { POLICY_JSON: string; AGENT_TOKEN_HASHES: string; OPERATOR_TOKEN_HASHES: string; PERMIT_SIGNING_SECRET: string };
@@ -276,7 +276,7 @@ export class PolicyCoordinator extends DurableObject<Env> {
     if (req.method === "POST" && m) {
       if (m[2] === "approve") return this.approve(m[1]!, req.headers.get("x-sqra-operator-id") || "");
       if (m[2] === "dispatch") return this.dispatch(m[1]!, req);
-      if (m[2] === "reconcile") return this.reconcile(m[1]!);
+      if (m[2] === "reconcile") return this.reconcile(m[1]!, req.headers.get("x-sqra-operator-id") || "");
     }
     return reject("not_found", 404);
   }
@@ -413,7 +413,8 @@ export class PolicyCoordinator extends DurableObject<Env> {
     try { await writeEvidence(this.ctx, makeEvent("unknown:" + id, "execution_outcome_unknown", "system:gate", id, { reason })); } catch { /* fail closed: never retry */ }
     this.ctx.storage.sql.exec("UPDATE requests SET state='UNKNOWN',failure_code=? WHERE request_id=? AND state='EXECUTING'", reason, id);
   }
-  private async reconcile(id: string): Promise<Response> {
+  private async reconcile(id: string, operatorId: string): Promise<Response> {
+    if (!/^[a-zA-Z0-9._:@-]{3,128}$/.test(operatorId)) return reject("operator_identity_required", 401);
     return this.ctx.blockConcurrencyWhile(async () => {
       const r = list(this.ctx.storage.sql.exec<RequestRow>("SELECT * FROM requests WHERE request_id=?", id))[0];
       if (!r) return reject("request_not_found", 404);
@@ -426,7 +427,7 @@ export class PolicyCoordinator extends DurableObject<Env> {
       if (!response.ok) return reject("reconciliation_unavailable", 503);
       const v = await response.json() as { verified: boolean; verifier_id: string; evidence: Record<string, unknown> | null };
       if (!v.verified || !v.evidence) return respond({ request_id: id, state: "UNKNOWN", reconciled: false, retryable: false });
-      try { await writeEvidence(this.ctx, makeEvent("reconcile:" + id, "unknown_reconciled_confirmed", v.verifier_id, id, v.evidence)); }
+      try { await writeEvidence(this.ctx, makeEvent("reconcile:" + id, "unknown_reconciled_confirmed", "operator:" + operatorId, id, { ...v.evidence, verifier_id: v.verifier_id })); }
       catch { return reject("evidence_vault_unavailable", 503); }
       this.ctx.storage.sql.exec("UPDATE requests SET state='CONFIRMED',receipt_id=?,verifier_id=?,failure_code=NULL WHERE request_id=? AND state='UNKNOWN'", String(v.evidence.provider_receipt_id), v.verifier_id, id);
       return respond({ ...publicRequest(list(this.ctx.storage.sql.exec<RequestRow>("SELECT * FROM requests WHERE request_id=?", id))[0]!), verified: true, reconciled: true, retryable: false });
