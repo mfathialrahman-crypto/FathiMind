@@ -1,0 +1,22 @@
+{
+  "name": "mfr-sqra-policy-gate",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Deterministic agent-independent policy enforcement and evidence ledger for MFR-SQRA.",
+  "scripts": {
+    "types": "cf workers types",
+    "typecheck": "npm run types && tsc --noEmit",
+    "test": "vitest run",
+    "build": "cf build",
+    "dev": "cf dev",
+    "deploy": "cf deploy",
+    "credentials": "node scripts/generate-secrets.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "cf": "1.2.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.0"
+  }
+}
