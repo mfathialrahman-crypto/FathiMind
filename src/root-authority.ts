@@ -1,8 +1,5 @@
-export type RootDecisionAction =
-  | "merge_main" | "deploy_production" | "delete_permanently" | "grant_admin"
-  | "change_security_policy" | "transfer_asset" | "close_project" | "change_strategy"
-  | "appoint_root" | "disable_governance";
-
+import { isRootReservedAction, type RootReservedAction } from "./sovereign-model";
+export type RootDecisionAction = RootReservedAction;
 export type RootDecision = {
   protocol: "mfr-sqra-root-v1";
   audience: "mfr-sqra-control-plane";
@@ -35,7 +32,7 @@ export async function verifyRootDecision(
 ): Promise<boolean> {
   try {
     const d = signed.decision;
-    if (!d || d.protocol !== "mfr-sqra-root-v1" || d.audience !== "mfr-sqra-control-plane") return false;
+    if (!d || d.protocol !== "mfr-sqra-root-v1" || d.audience !== "mfr-sqra-control-plane" || !isRootReservedAction(d.action)) return false;
     if (d.root_key_id !== expected.rootKeyId || d.target !== expected.target || d.action !== expected.action) return false;
     if (d.payload_sha256 !== expected.payloadSha256 || d.policy_version !== expected.policyVersion || d.decision !== "approve") return false;
     if (!/^[0-9a-f-]{36}$/i.test(d.decision_id) || !/^[0-9a-f-]{36}$/i.test(d.nonce)) return false;
