@@ -60,7 +60,7 @@ export type RootTrustKey = {
 export type RootTrustRegistry = { version: 1; keys: RootTrustKey[] };
 
 export async function rootPublicKeyFingerprint(jwk: JsonWebKey): Promise<string> {
-  if (jwk.kty !== "EC" || jwk.crv !== "P-256" || typeof jwk.x !== "string" || typeof jwk.y !== "string" || "d" in jwk) {
+  if (jwk.kty !== "EC" || jwk.crv !== "P-256" || typeof jwk.x !== "string" || typeof jwk.y !== "string" || (typeof jwk.d === "string" && jwk.d.length > 0)) {
     throw new Error("root_public_key_invalid");
   }
   const publicMaterial = canonicalJson({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y });
