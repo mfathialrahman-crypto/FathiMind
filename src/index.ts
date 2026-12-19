@@ -63,12 +63,17 @@ async function sign(secret: string, c: Claims): Promise<string> {
   const sig = b64(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(body))));
   return body + "." + sig;
 }
+function ownedArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const owned = new Uint8Array(bytes.byteLength);
+  owned.set(bytes);
+  return owned.buffer;
+}
 async function verify(secret: string, token: string): Promise<Claims | null> {
   const p = token.split(".");
   if (p.length !== 2) return null;
   try {
-    const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
-    if (!await crypto.subtle.verify("HMAC", key, unb64(p[1]!), enc.encode(p[0]!))) return null;
+    const key = await crypto.subtle.importKey("raw", ownedArrayBuffer(enc.encode(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    if (!await crypto.subtle.verify("HMAC", key, ownedArrayBuffer(unb64(p[1]!)), ownedArrayBuffer(enc.encode(p[0]!)))) return null;
     const c = JSON.parse(dec.decode(unb64(p[0]!))) as Claims;
     if (c.iss !== "mfr-sqra-policy-gate" || c.aud !== "mfr-sqra-sandbox" || !c.request_id || !c.nonce || !Number.isFinite(c.expires_at) || c.expires_at <= Date.now()) return null;
     return c;
