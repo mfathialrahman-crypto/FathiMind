@@ -1,0 +1,55 @@
+import { createHash } from "node:crypto";
+import { bindings, defineConfig, exports } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+const AGENT_TEST_TOKEN = "sqra-local-test-agent-token-v1";
+const OPERATOR_TEST_TOKEN = "sqra-local-test-operator-token-v1";
+const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
+
+const policy = {
+  version: "sqra-policy-0.2.0",
+  request_ttl_seconds: 300,
+  permit_ttl_seconds: 30,
+  agents: {
+    "demo-agent": {
+      actions: ["read", "write", "send", "delete", "transfer"],
+      destinations: ["sandbox:ledger"]
+    }
+  },
+  auto_approve_actions: ["read"],
+  operator_approval_actions: ["write", "send", "delete", "transfer"]
+};
+
+export default defineConfig(({ mode }) => {
+  const testMode = mode === "test";
+  return {
+    worker: {
+      name: "mfr-sqra-policy-gate",
+      entrypoint,
+      compatibilityDate: "2026-12-19",
+      compatibilityFlags: ["nodejs_compat"],
+      observability: {
+        enabled: true,
+        logs: { enabled: true },
+        traces: { enabled: true, headSamplingRate: 0.05 },
+        issues: { enabled: true }
+      },
+      exports: {
+        PolicyCoordinator: exports.durableObject({ storage: "sqlite" }),
+        EvidenceVault: exports.durableObject({ storage: "sqlite" }),
+        SandboxExecutor: exports.durableObject({ storage: "sqlite" }),
+        SandboxVerifier: exports.durableObject({ storage: "sqlite" })
+      },
+      env: {
+        POLICY_JSON: bindings.text(JSON.stringify(policy)),
+        AGENT_TOKEN_HASHES: testMode
+          ? bindings.text(JSON.stringify({ "demo-agent": sha256(AGENT_TEST_TOKEN) }))
+          : bindings.secret(),
+        OPERATOR_TOKEN_HASH: testMode ? bindings.text(sha256(OPERATOR_TEST_TOKEN)) : bindings.secret(),
+        PERMIT_SIGNING_SECRET: testMode
+          ? bindings.text("local-test-only-signing-secret-do-not-deploy")
+          : bindings.secret()
+      }
+    }
+  };
+});
