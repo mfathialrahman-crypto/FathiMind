@@ -22,7 +22,7 @@ The verifier no longer reads the executor's internal receipt table. It reads the
 
 ## v0.4 controls
 
-- **Individual operator identity:** OPERATOR_TOKEN_HASHES maps token hashes to explicit principal IDs. Approval and reconciliation evidence records the authenticated principal, not the generic operator:authenticated label.
+- **Individual operator identity:** OPERATOR_TOKEN_HASHES maps token hashes to explicit principal IDs. Approval and reconciliation evidence records the configured principal ID, not the generic operator:authenticated label. The ID is mapped to a bearer-token hash in deployment configuration; it is a named credential identity, not yet a passkey-backed proof of the human holder.
 - **Complete policy fingerprint:** canonical SHA-256 of the complete policy document is stored with each request and recomputed before dispatch. Policy drift invalidates approval even when the version string was not incremented.
 - **Data classification:** trusted deployment policy assigns a classification to each destination. The agent must hold that classification in its registered scope. Agents cannot self-label the destination's data.
 - **Risk tiers:** low, moderate, high, critical. Destination classification and action sensitivity contribute to the derived tier.
@@ -34,7 +34,7 @@ The verifier no longer reads the executor's internal receipt table. It reads the
 
 ## Scope and data labels
 
-Only sandbox:ledger is registered and it is classified internal. The demo agent is explicitly scoped to public and internal. The current deployment policy does not register confidential or restricted destinations. Classification is destination-level for this sandbox; production connectors require resource/record-level labels and provider-specific enforcement before use.
+Only sandbox:ledger is registered and it is classified internal. The demo agent is explicitly scoped to public and internal. The current deployment policy does not register confidential or restricted destinations. A public-only test agent is explicitly denied access to the internal sandbox destination. Classification is destination-level for this sandbox; production connectors require resource/record-level labels and provider-specific enforcement before use.
 
 read, write, send, delete, and transfer are simulated ledger operations only. No real email, GitHub mutation, permanent deletion, payment, transfer, production data access, or Cloudflare account mutation is implemented.
 
