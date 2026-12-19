@@ -232,11 +232,6 @@ export class SandboxExecutor extends DurableObject<Env> {
       const ledger = this.ctx.exports.SandboxLedger.getByName("sqra-destination-ledger-v1");
       return ledger.fetch(new Request("https://ledger.internal/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ permit: b.permit }) }));
     }
-    const m = u.pathname.match(/^\/receipts\/([0-9a-f-]{36})$/i);
-    if (req.method === "GET" && m) {
-      const old = list(this.ctx.storage.sql.exec<{ receipt: string }>("SELECT receipt FROM effects WHERE request_id=?", m[1]!))[0];
-      return old ? respond({ receipt: JSON.parse(old.receipt) }) : reject("receipt_not_found", 404);
-    }
     return reject("not_found", 404);
   }
 }
@@ -298,7 +293,7 @@ export class PolicyCoordinator extends DurableObject<Env> {
     try { p = getPolicy(this.env); } catch { return reject("policy_configuration_invalid", 503); }
     const principal = p.agents[agent_id];
     const classification = p.destination_classification[destination];
-    const riskTier = classification === "restricted" ? "critical" : classification === "confidential" ? "high" : classification === "internal" ? "moderate" : "low";
+    const riskTier = classification === "restricted" ? "critical" : ["delete", "transfer", "send"].includes(action) || classification === "confidential" ? "high" : classification === "internal" || action === "write" ? "moderate" : "low";
     if (!principal || !principal.actions.includes(action) || !principal.destinations.includes(destination) || !classification || !principal.classifications.includes(classification)) {
       const reason = !principal ? "agent_not_registered" : !principal.actions.includes(action) ? "action_not_allowed" : "destination_not_allowed";
       const id = crypto.randomUUID();
