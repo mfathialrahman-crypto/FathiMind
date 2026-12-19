@@ -15,6 +15,11 @@ const policy = {
       actions: ["read", "write", "send", "delete", "transfer"],
       destinations: ["sandbox:ledger"],
       classifications: ["public", "internal"]
+    },
+    "public-only-agent": {
+      actions: ["read"],
+      destinations: ["sandbox:ledger"],
+      classifications: ["public"]
     }
   },
   destination_classification: { "sandbox:ledger": "internal" },
@@ -47,7 +52,7 @@ export default defineConfig(({ mode }) => {
       env: {
         POLICY_JSON: bindings.text(JSON.stringify(policy)),
         AGENT_TOKEN_HASHES: testMode
-          ? bindings.text(JSON.stringify({ "demo-agent": sha256(AGENT_TEST_TOKEN) }))
+          ? bindings.text(JSON.stringify({ "demo-agent": sha256(AGENT_TEST_TOKEN), "public-only-agent": sha256("sqra-local-public-only-agent-token-v1") }))
           : bindings.secret(),
         OPERATOR_TOKEN_HASHES: testMode
           ? bindings.text(JSON.stringify({ "root-operator-01": sha256(OPERATOR_TEST_TOKEN) }))
