@@ -3,7 +3,7 @@ name: SQRA Policy Gate — Build and Security Tests
 on:
   push:
     branches:
-      - "feat/sqra-policy-gate-v0.2-*"
+      - "feat/sqra-*"
   pull_request:
     branches: [main]
     paths:
@@ -15,6 +15,8 @@ on:
       - "tsconfig.json"
       - "vitest.config.ts"
       - "docs/policy-gate-v0.2.md"
+      - "docs/root-authority-v0.3.md"
+      - "docs/sovereign-architecture-v0.4.md"
       - ".github/workflows/policy-gate.yml"
   workflow_dispatch:
 
