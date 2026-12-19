@@ -53,6 +53,7 @@ export default defineConfig(({ mode }) => {
       env: {
         POLICY_JSON: bindings.text(JSON.stringify(policy)),
         ROOT_TRUST_REGISTRY_JSON: bindings.text(JSON.stringify({ version: 1, keys: [] })),
+        SQRA_TEST_MODE: bindings.text(testMode ? "true" : "false"),
         AGENT_TOKEN_HASHES: testMode
           ? bindings.text(JSON.stringify({ "demo-agent": sha256(AGENT_TEST_TOKEN), "public-only-agent": sha256("sqra-local-public-only-agent-token-v1") }))
           : bindings.secret(),
