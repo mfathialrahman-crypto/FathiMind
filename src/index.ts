@@ -7,15 +7,16 @@ const ACTIONS = new Set(["read", "write", "send", "delete", "transfer"]);
 const VERIFIER_ID = "sqra-independent-read-verifier-v1";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-type Env = { POLICY_JSON: string; AGENT_TOKEN_HASHES: string; OPERATOR_TOKEN_HASH: string; PERMIT_SIGNING_SECRET: string };
+type Env = { POLICY_JSON: string; AGENT_TOKEN_HASHES: string; OPERATOR_TOKEN_HASHES: string; PERMIT_SIGNING_SECRET: string };
 type Policy = {
   version: string; request_ttl_seconds: number; permit_ttl_seconds: number;
-  agents: Record<string, { actions: string[]; destinations: string[] }>;
-  auto_approve_actions: string[]; operator_approval_actions: string[];
+  agents: Record<string, { actions: string[]; destinations: string[]; classifications: string[] }>;
+  destination_classification: Record<string, "public" | "internal" | "confidential" | "restricted">;
+  auto_approve_actions: string[]; auto_approve_classifications: string[]; operator_approval_actions: string[];
 };
 type RequestRow = {
   request_id: string; client_request_id: string; agent_id: string; action: string; destination: string;
-  payload_hash: string; policy_version: string; state: string; created_at: number; expires_at: number;
+  payload_hash: string; policy_version: string; policy_hash: string; data_classification: string; risk_tier: string; state: string; created_at: number; expires_at: number;
   approved_by: string | null; approved_at: number | null; consumed_at: number | null;
   receipt_id: string | null; verifier_id: string | null; failure_code: string | null;
 };
@@ -115,13 +116,19 @@ async function authenticateAgent(req: Request, env: Env): Promise<string | null>
   } catch { return null; }
   return null;
 }
-async function authenticateOperator(req: Request, env: Env): Promise<boolean> {
+async function authenticateOperator(req: Request, env: Env): Promise<string | null> {
   const t = bearer(req);
-  return !!(t && env.OPERATOR_TOKEN_HASH && safeEqual(await sha(t), env.OPERATOR_TOKEN_HASH));
+  if (!t || !env.OPERATOR_TOKEN_HASHES) return null;
+  try {
+    const principals = JSON.parse(env.OPERATOR_TOKEN_HASHES) as Record<string, string>;
+    const candidate = await sha(t);
+    for (const [id, hash] of Object.entries(principals)) if (/^[a-zA-Z0-9._:@-]{3,128}$/.test(id) && safeEqual(candidate, hash)) return id;
+  } catch { return null; }
+  return null;
 }
 function getPolicy(env: Env): Policy {
   const p = JSON.parse(env.POLICY_JSON) as Policy;
-  if (!p.version || !p.agents || !Array.isArray(p.auto_approve_actions) || !Array.isArray(p.operator_approval_actions)) throw new Error("policy_invalid");
+  if (!p.version || !p.agents || !p.destination_classification || !Array.isArray(p.auto_approve_actions) || !Array.isArray(p.auto_approve_classifications) || !Array.isArray(p.operator_approval_actions)) throw new Error("policy_invalid");
   if (!Number.isInteger(p.request_ttl_seconds) || p.request_ttl_seconds < 30 || p.request_ttl_seconds > 3600 ||
       !Number.isInteger(p.permit_ttl_seconds) || p.permit_ttl_seconds < 5 || p.permit_ttl_seconds > 60) throw new Error("policy_ttl_invalid");
   return p;
@@ -134,7 +141,7 @@ function publicRequest(r: RequestRow): Record<string, unknown> {
   return {
     request_id: r.request_id, client_request_id: r.client_request_id, agent_id: r.agent_id,
     action: r.action, destination: r.destination, payload_hash: r.payload_hash,
-    policy_version: r.policy_version, state: r.state, created_at: r.created_at,
+    policy_version: r.policy_version, policy_hash: r.policy_hash, data_classification: r.data_classification, risk_tier: r.risk_tier, state: r.state, created_at: r.created_at,
     expires_at: r.expires_at, approved_by: r.approved_by, approved_at: r.approved_at,
     consumed_at: r.consumed_at, receipt_id: r.receipt_id, verifier_id: r.verifier_id,
     failure_code: r.failure_code
@@ -186,11 +193,34 @@ export class EvidenceVault extends DurableObject<Env> {
   }
 }
 
-export class SandboxExecutor extends DurableObject<Env> {
+export class SandboxLedger extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS effects(request_id TEXT PRIMARY KEY, nonce TEXT UNIQUE NOT NULL, receipt TEXT NOT NULL)");
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS ledger_effects(request_id TEXT PRIMARY KEY, nonce TEXT UNIQUE NOT NULL, receipt TEXT NOT NULL)");
   }
+  async fetch(req: Request): Promise<Response> {
+    const u = new URL(req.url);
+    if (req.method === "POST" && u.pathname === "/apply") {
+      let b: Record<string, unknown>; try { b = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
+      if (typeof b.permit !== "string") return reject("permit_required", 401);
+      const c = await verify(this.env.PERMIT_SIGNING_SECRET, b.permit);
+      if (!c || c.destination !== "sandbox:ledger" || !ACTIONS.has(c.action)) return reject("permit_invalid", 403);
+      return this.ctx.blockConcurrencyWhile(async () => {
+        const old = list(this.ctx.storage.sql.exec<{ receipt: string }>("SELECT receipt FROM ledger_effects WHERE request_id=?", c.request_id))[0];
+        if (old) { const receipt = JSON.parse(old.receipt) as Receipt; return receipt.payload_hash === c.payload_hash && receipt.action === c.action ? respond({ receipt, replay: true }) : reject("idempotency_conflict", 409); }
+        const receipt: Receipt = { receipt_id: crypto.randomUUID(), request_id: c.request_id, action: c.action, destination: c.destination, payload_hash: c.payload_hash, effect_digest: await sha(c.request_id + "|" + c.action + "|" + c.payload_hash + "|" + c.nonce), created_at: Date.now() };
+        this.ctx.storage.transactionSync(() => this.ctx.storage.sql.exec("INSERT INTO ledger_effects(request_id,nonce,receipt) VALUES(?,?,?)", c.request_id, c.nonce, JSON.stringify(receipt)));
+        return respond({ receipt }, 201);
+      });
+    }
+    const m = u.pathname.match(/^\\/receipts\\/([0-9a-f-]{36})$/i);
+    if (req.method === "GET" && m) { const old = list(this.ctx.storage.sql.exec<{ receipt: string }>("SELECT receipt FROM ledger_effects WHERE request_id=?", m[1]!))[0]; return old ? respond({ receipt: JSON.parse(old.receipt) }) : reject("receipt_not_found", 404); }
+    return reject("not_found", 404);
+  }
+}
+
+export class SandboxExecutor extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) { super(ctx, env); }
   async fetch(req: Request): Promise<Response> {
     const u = new URL(req.url);
     if (req.method === "POST" && u.pathname === "/execute") {
@@ -199,23 +229,8 @@ export class SandboxExecutor extends DurableObject<Env> {
       if (typeof b.permit !== "string") return reject("permit_required", 401);
       const c = await verify(this.env.PERMIT_SIGNING_SECRET, b.permit);
       if (!c || c.destination !== "sandbox:ledger" || !ACTIONS.has(c.action)) return reject("permit_invalid", 403);
-      return this.ctx.blockConcurrencyWhile(async () => {
-        const old = list(this.ctx.storage.sql.exec<{ receipt: string }>("SELECT receipt FROM effects WHERE request_id=?", c.request_id))[0];
-        if (old) {
-          const receipt = JSON.parse(old.receipt) as Receipt;
-          return receipt.payload_hash === c.payload_hash && receipt.action === c.action ? respond({ receipt, replay: true }) : reject("idempotency_conflict", 409);
-        }
-        const receipt: Receipt = {
-          receipt_id: crypto.randomUUID(), request_id: c.request_id, action: c.action, destination: c.destination,
-          payload_hash: c.payload_hash,
-          effect_digest: await sha(c.request_id + "|" + c.action + "|" + c.payload_hash + "|" + c.nonce),
-          created_at: Date.now()
-        };
-        this.ctx.storage.transactionSync(() => this.ctx.storage.sql.exec(
-          "INSERT INTO effects(request_id,nonce,receipt) VALUES(?,?,?)", c.request_id, c.nonce, JSON.stringify(receipt)
-        ));
-        return respond({ receipt }, 201);
-      });
+      const ledger = this.ctx.exports.SandboxLedger.getByName("sqra-destination-ledger-v1");
+      return ledger.fetch(new Request("https://ledger.internal/apply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ permit: b.permit }) }));
     }
     const m = u.pathname.match(/^\/receipts\/([0-9a-f-]{36})$/i);
     if (req.method === "GET" && m) {
@@ -234,8 +249,8 @@ export class SandboxVerifier extends DurableObject<Env> {
     try { b = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
     const { request_id, action, destination, payload_hash } = b;
     if (typeof request_id !== "string" || typeof action !== "string" || typeof destination !== "string" || typeof payload_hash !== "string") return reject("verification_input_invalid", 400);
-    const executor = this.ctx.exports.SandboxExecutor.getByName("sqra-sandbox-ledger");
-    const res = await executor.fetch(new Request("https://executor.internal/receipts/" + request_id));
+    const ledger = this.ctx.exports.SandboxLedger.getByName("sqra-destination-ledger-v1");
+    const res = await ledger.fetch(new Request("https://ledger.internal/receipts/" + request_id));
     if (res.status === 404) return respond({ verified: false, definitive_absence: false, verifier_id: VERIFIER_ID });
     if (!res.ok) return reject("destination_read_failed", 503);
     const receipt = (await res.json() as { receipt: Receipt }).receipt;
@@ -254,7 +269,8 @@ export class SandboxVerifier extends DurableObject<Env> {
 export class PolicyCoordinator extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS requests (request_id TEXT PRIMARY KEY,client_request_id TEXT NOT NULL,agent_id TEXT NOT NULL,action TEXT NOT NULL,destination TEXT NOT NULL,payload_hash TEXT NOT NULL,policy_version TEXT NOT NULL,state TEXT NOT NULL,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,approved_by TEXT,approved_at INTEGER,consumed_at INTEGER,receipt_id TEXT,verifier_id TEXT,failure_code TEXT,UNIQUE(agent_id,client_request_id))");
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS requests (request_id TEXT PRIMARY KEY,client_request_id TEXT NOT NULL,agent_id TEXT NOT NULL,action TEXT NOT NULL,destination TEXT NOT NULL,payload_hash TEXT NOT NULL,policy_version TEXT NOT NULL,policy_hash TEXT NOT NULL DEFAULT '',data_classification TEXT NOT NULL DEFAULT 'internal',risk_tier TEXT NOT NULL DEFAULT 'medium',state TEXT NOT NULL,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,approved_by TEXT,approved_at INTEGER,consumed_at INTEGER,receipt_id TEXT,verifier_id TEXT,failure_code TEXT,UNIQUE(agent_id,client_request_id))");
+    for (const sql of ["ALTER TABLE requests ADD COLUMN policy_hash TEXT NOT NULL DEFAULT ''", "ALTER TABLE requests ADD COLUMN data_classification TEXT NOT NULL DEFAULT 'internal'", "ALTER TABLE requests ADD COLUMN risk_tier TEXT NOT NULL DEFAULT 'medium'"]) { try { ctx.storage.sql.exec(sql); } catch { /* column already exists */ } }
     ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS request_state_idx ON requests(state,created_at DESC)");
   }
   async fetch(req: Request): Promise<Response> {
@@ -263,7 +279,7 @@ export class PolicyCoordinator extends DurableObject<Env> {
     if (req.method === "GET" && u.pathname === "/requests") return this.list();
     const m = u.pathname.match(/^\/requests\/([0-9a-f-]{36})\/(approve|dispatch|reconcile)$/i);
     if (req.method === "POST" && m) {
-      if (m[2] === "approve") return this.approve(m[1]!);
+      if (m[2] === "approve") return this.approve(m[1]!, req.headers.get("x-sqra-operator-id") || "");
       if (m[2] === "dispatch") return this.dispatch(m[1]!, req);
       if (m[2] === "reconcile") return this.reconcile(m[1]!);
     }
@@ -281,7 +297,9 @@ export class PolicyCoordinator extends DurableObject<Env> {
     let p: Policy;
     try { p = getPolicy(this.env); } catch { return reject("policy_configuration_invalid", 503); }
     const principal = p.agents[agent_id];
-    if (!principal || !principal.actions.includes(action) || !principal.destinations.includes(destination)) {
+    const classification = p.destination_classification[destination];
+    const riskTier = classification === "restricted" ? "critical" : classification === "confidential" ? "high" : classification === "internal" ? "moderate" : "low";
+    if (!principal || !principal.actions.includes(action) || !principal.destinations.includes(destination) || !classification || !principal.classifications.includes(classification)) {
       const reason = !principal ? "agent_not_registered" : !principal.actions.includes(action) ? "action_not_allowed" : "destination_not_allowed";
       const id = crypto.randomUUID();
       try { await writeEvidence(this.ctx, makeEvent("deny:" + id, "policy_denied", agent_id, id, { action, destination, reason, payload_hash: hash, policy_version: p.version })); }
@@ -293,16 +311,18 @@ export class PolicyCoordinator extends DurableObject<Env> {
       if (old) return old.payload_hash === hash && old.action === action && old.destination === destination
         ? respond({ ...publicRequest(old), replay: true }) : reject("client_request_id_conflict", 409);
       const now = Date.now(), id = crypto.randomUUID(), expires = now + p.request_ttl_seconds * 1000;
-      const auto = p.auto_approve_actions.includes(action) && !p.operator_approval_actions.includes(action);
+      const policyHash = await sha(canonical(p as unknown as Json));
+      const auto = p.auto_approve_actions.includes(action) && p.auto_approve_classifications.includes(classification) && !p.operator_approval_actions.includes(action);
       const state = auto ? "APPROVED" : "APPROVAL_PENDING";
-      try { await writeEvidence(this.ctx, makeEvent("create:" + id, "request_created", agent_id, id, { action, destination, payload_hash: hash, policy_version: p.version, state, expires_at: expires })); }
+      try { await writeEvidence(this.ctx, makeEvent("create:" + id, "request_created", agent_id, id, { action, destination, payload_hash: hash, policy_version: p.version, policy_hash: policyHash, data_classification: classification, risk_tier: riskTier, state, expires_at: expires })); }
       catch { return reject("evidence_vault_unavailable", 503); }
-      this.ctx.storage.sql.exec("INSERT INTO requests(request_id,client_request_id,agent_id,action,destination,payload_hash,policy_version,state,created_at,expires_at,approved_by,approved_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-        id, client_request_id, agent_id, action, destination, hash, p.version, state, now, expires, auto ? "policy:auto" : null, auto ? now : null);
+      this.ctx.storage.sql.exec("INSERT INTO requests(request_id,client_request_id,agent_id,action,destination,payload_hash,policy_version,policy_hash,data_classification,risk_tier,state,created_at,expires_at,approved_by,approved_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        id, client_request_id, agent_id, action, destination, hash, p.version, policyHash, classification, riskTier, state, now, expires, auto ? "policy:auto" : null, auto ? now : null);
       return respond(publicRequest(list(this.ctx.storage.sql.exec<RequestRow>("SELECT * FROM requests WHERE request_id=?", id))[0]!), 201);
     });
   }
-  private async approve(id: string): Promise<Response> {
+  private async approve(id: string, operatorId: string): Promise<Response> {
+    if (!/^[a-zA-Z0-9._:@-]{3,128}$/.test(operatorId)) return reject("operator_identity_required", 401);
     return this.ctx.blockConcurrencyWhile(async () => {
       const r = list(this.ctx.storage.sql.exec<RequestRow>("SELECT * FROM requests WHERE request_id=?", id))[0];
       if (!r) return reject("request_not_found", 404);
@@ -314,11 +334,11 @@ export class PolicyCoordinator extends DurableObject<Env> {
         return reject("request_expired", 410);
       }
       const now = Date.now();
-      try { await writeEvidence(this.ctx, makeEvent("approve:" + id, "request_approved", "operator:authenticated", id, {
+      try { await writeEvidence(this.ctx, makeEvent("approve:" + id, "request_approved", "operator:" + operatorId, id, {
         agent_id: r.agent_id, action: r.action, destination: r.destination, payload_hash: r.payload_hash,
         policy_version: r.policy_version, approved_at: now, expires_at: r.expires_at
       })); } catch { return reject("evidence_vault_unavailable", 503); }
-      this.ctx.storage.sql.exec("UPDATE requests SET state='APPROVED',approved_by='operator:authenticated',approved_at=? WHERE request_id=? AND state='APPROVAL_PENDING'", now, id);
+      this.ctx.storage.sql.exec("UPDATE requests SET state='APPROVED',approved_by=?,approved_at=? WHERE request_id=? AND state='APPROVAL_PENDING'", "operator:" + operatorId, now, id);
       return respond(publicRequest(list(this.ctx.storage.sql.exec<RequestRow>("SELECT * FROM requests WHERE request_id=?", id))[0]!));
     });
   }
@@ -336,7 +356,8 @@ export class PolicyCoordinator extends DurableObject<Env> {
       if (r.agent_id !== b.agent_id) return reject("agent_binding_mismatch", 403);
       if (r.state !== "APPROVED") return reject("dispatch_not_available", 409, { state: r.state, retryable: false });
       const principal = p.agents[r.agent_id];
-      if (p.version !== r.policy_version || !principal || !principal.actions.includes(r.action) || !principal.destinations.includes(r.destination)) {
+      const currentPolicyHash = await sha(canonical(p as unknown as Json));
+      if (p.version !== r.policy_version || currentPolicyHash !== r.policy_hash || !principal || !principal.actions.includes(r.action) || !principal.destinations.includes(r.destination) || !principal.classifications.includes(r.data_classification)) {
         try { await writeEvidence(this.ctx, makeEvent("policy-drift:" + id, "dispatch_rejected_policy_drift", "system:gate", id, { approved_policy_version: r.policy_version, current_policy_version: p.version })); }
         catch { return reject("evidence_vault_unavailable", 503); }
         this.ctx.storage.sql.exec("UPDATE requests SET state='REJECTED',failure_code='policy_version_or_scope_changed' WHERE request_id=?", id);
@@ -434,8 +455,8 @@ export default {
     } });
     if (req.method === "GET" && u.pathname === "/health") {
       let version: string | null = null; try { version = getPolicy(env).version; } catch { /* locked */ }
-      const ready = !!(version && env.AGENT_TOKEN_HASHES && env.OPERATOR_TOKEN_HASH && env.PERMIT_SIGNING_SECRET);
-      return respond({ service: "MFR-SQRA Policy Gate", version: "0.2.0", status: ready ? "ok" : "locked", mode: "sandbox-only", policy_version: version, production_adapters: false });
+      const ready = !!(version && env.AGENT_TOKEN_HASHES && env.OPERATOR_TOKEN_HASHES && env.PERMIT_SIGNING_SECRET);
+      return respond({ service: "MFR-SQRA Policy Gate", version: "0.4.0", status: ready ? "ok" : "locked", mode: "sandbox-only", policy_version: version, production_adapters: false });
     }
     const coordinator = ctx.exports.PolicyCoordinator.getByName("sqra-policy-authority-v1");
     if (req.method === "POST" && u.pathname === "/v1/requests") {
@@ -446,8 +467,8 @@ export default {
     const m = u.pathname.match(/^\/v1\/requests\/([0-9a-f-]{36})\/(approve|dispatch|reconcile)$/i);
     if (req.method === "POST" && m) {
       if (m[2] === "approve" || m[2] === "reconcile") {
-        if (!await authenticateOperator(req, env)) return reject("operator_authentication_required", 401);
-        return coordinator.fetch(new Request("https://policy.internal/requests/" + m[1] + "/" + m[2], { method: "POST" }));
+        const operatorId = await authenticateOperator(req, env); if (!operatorId) return reject("operator_authentication_required", 401);
+        return coordinator.fetch(new Request("https://policy.internal/requests/" + m[1] + "/" + m[2], { method: "POST", headers: { "x-sqra-operator-id": operatorId } }));
       }
       const agentId = await authenticateAgent(req, env); if (!agentId) return reject("agent_authentication_required", 401);
       let b: Record<string, unknown>; try { b = await readBody(req); } catch (x) { return reject(x instanceof Error ? x.message : "invalid_body", 400); }
