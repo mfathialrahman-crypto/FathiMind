@@ -17,6 +17,7 @@ on:
       - "docs/policy-gate-v0.2.md"
       - "docs/root-authority-v0.3.md"
       - "docs/sovereign-architecture-v0.4.md"
+      - "docs/sqra-v0.5-gate-a-security-review.md"
       - ".github/workflows/policy-gate.yml"
   workflow_dispatch:
 
