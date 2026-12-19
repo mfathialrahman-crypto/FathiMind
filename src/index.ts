@@ -331,7 +331,9 @@ export class PolicyCoordinator extends DurableObject<Env> {
       const now = Date.now();
       try { await writeEvidence(this.ctx, makeEvent("approve:" + id, "request_approved", "operator:" + operatorId, id, {
         agent_id: r.agent_id, action: r.action, destination: r.destination, payload_hash: r.payload_hash,
-        policy_version: r.policy_version, approved_at: now, expires_at: r.expires_at
+        policy_version: r.policy_version, policy_hash: r.policy_hash,
+        data_classification: r.data_classification, risk_tier: r.risk_tier,
+        approved_at: now, expires_at: r.expires_at
       })); } catch { return reject("evidence_vault_unavailable", 503); }
       this.ctx.storage.sql.exec("UPDATE requests SET state='APPROVED',approved_by=?,approved_at=? WHERE request_id=? AND state='APPROVAL_PENDING'", "operator:" + operatorId, now, id);
       return respond(publicRequest(list(this.ctx.storage.sql.exec<RequestRow>("SELECT * FROM requests WHERE request_id=?", id))[0]!));
