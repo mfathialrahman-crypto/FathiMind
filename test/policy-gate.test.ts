@@ -59,6 +59,7 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
     const approval = await approve(id);
     expect(approval.response.status).toBe(200);
     expect(approval.data.approved_by).toBe("operator:root-operator-01");
+    expect(approval.data.risk_tier).toBe("high");
     const changed = await dispatch(id, { amount: 1000, note: "tampered" });
     expect(changed.response.status).toBe(409);
     expect(changed.data.error).toBe("payload_fingerprint_mismatch");
@@ -68,7 +69,10 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
 
   it("auto-approves read only when the immutable policy permits it", async () => {
     const payload = { query: "status" };
-    const created = await create("read", payload);
+    const created = await api("/v1/requests", {
+      token: AGENT, method: "POST",
+      body: { client_request_id: newId(), action: "read", destination: "sandbox:ledger", data_classification: "restricted", payload }
+    });
     expect(created.data.state).toBe("APPROVED");
     expect(created.data.approved_by).toBe("policy:auto");
     expect(created.data.data_classification).toBe("internal");
