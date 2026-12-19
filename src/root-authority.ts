@@ -48,3 +48,55 @@ export async function verifyRootDecision(
     return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, ownedArrayBuffer(b64url(signed.signature)), ownedArrayBuffer(encoder.encode(canonicalJson(d))));
   } catch { return false; }
 }
+
+export type RootTrustKey = {
+  key_id: string;
+  status: "active" | "revoked" | "retired";
+  public_jwk: JsonWebKey;
+  fingerprint_sha256: string;
+  not_before: number;
+  revoked_at?: number;
+};
+export type RootTrustRegistry = { version: 1; keys: RootTrustKey[] };
+
+export async function rootPublicKeyFingerprint(jwk: JsonWebKey): Promise<string> {
+  if (jwk.kty !== "EC" || jwk.crv !== "P-256" || typeof jwk.x !== "string" || typeof jwk.y !== "string" || "d" in jwk) {
+    throw new Error("root_public_key_invalid");
+  }
+  const publicMaterial = canonicalJson({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y });
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(publicMaterial)));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function resolveTrustedRootKey(
+  registryJson: string,
+  keyId: string,
+  now = Date.now()
+): Promise<JsonWebKey | null> {
+  try {
+    const registry = JSON.parse(registryJson) as RootTrustRegistry;
+    if (registry.version !== 1 || !Array.isArray(registry.keys) || registry.keys.length > 32) return null;
+    const matches = registry.keys.filter(key => key.key_id === keyId);
+    if (matches.length !== 1) return null;
+    const entry = matches[0]!;
+    if (entry.status !== "active" || !Number.isSafeInteger(entry.not_before) || entry.not_before > now) return null;
+    if (entry.revoked_at !== undefined && (!Number.isSafeInteger(entry.revoked_at) || entry.revoked_at <= now)) return null;
+    if (!/^[0-9a-f]{64}$/.test(entry.fingerprint_sha256)) return null;
+    const actual = await rootPublicKeyFingerprint(entry.public_jwk);
+    if (actual !== entry.fingerprint_sha256) return null;
+    return entry.public_jwk;
+  } catch {
+    return null;
+  }
+}
+
+export async function verifyRootDecisionFromRegistry(
+  signed: SignedRootDecision,
+  registryJson: string,
+  expected: { rootKeyId: string; target: string; action: RootDecisionAction; payloadSha256: string; policyVersion: string },
+  now = Date.now()
+): Promise<boolean> {
+  const trustedKey = await resolveTrustedRootKey(registryJson, expected.rootKeyId, now);
+  if (!trustedKey) return false;
+  return verifyRootDecision(signed, trustedKey, expected, now);
+}
