@@ -29,7 +29,7 @@ async function dispatch(id: string, payload: unknown) {
   return api("/v1/requests/" + id + "/dispatch", { token: AGENT, method: "POST", body: { payload } });
 }
 
-describe("MFR-SQRA Policy Gate v0.2", () => {
+describe("MFR-SQRA Policy Gate v0.4", () => {
   it("fails closed when agent authentication is absent", async () => {
     const r = await api("/v1/requests", { method: "POST", body: { client_request_id: newId(), action: "read", destination: "sandbox:ledger", payload: {} } });
     expect(r.response.status).toBe(401);
@@ -56,7 +56,9 @@ describe("MFR-SQRA Policy Gate v0.2", () => {
     const payload = { amount: 10, note: "original" };
     const created = await create("send", payload);
     const id = String(created.data.request_id);
-    expect((await approve(id)).response.status).toBe(200);
+    const approval = await approve(id);
+    expect(approval.response.status).toBe(200);
+    expect(approval.data.approved_by).toBe("operator:root-operator-01");
     const changed = await dispatch(id, { amount: 1000, note: "tampered" });
     expect(changed.response.status).toBe(409);
     expect(changed.data.error).toBe("payload_fingerprint_mismatch");
@@ -69,6 +71,9 @@ describe("MFR-SQRA Policy Gate v0.2", () => {
     const created = await create("read", payload);
     expect(created.data.state).toBe("APPROVED");
     expect(created.data.approved_by).toBe("policy:auto");
+    expect(created.data.data_classification).toBe("internal");
+    expect(created.data.risk_tier).toBe("moderate");
+    expect(created.data.policy_hash).toMatch(/^[0-9a-f]{64}$/);
     const executed = await dispatch(String(created.data.request_id), payload);
     expect(executed.response.status).toBe(200);
     expect(executed.data.state).toBe("CONFIRMED");
