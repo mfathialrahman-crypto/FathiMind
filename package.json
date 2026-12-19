@@ -1,7 +1,7 @@
 {
   "name": "mfr-sqra-policy-gate",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "description": "Deterministic agent-independent policy enforcement and evidence ledger for MFR-SQRA.",
   "scripts": {
