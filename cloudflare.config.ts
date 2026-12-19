@@ -7,7 +7,7 @@ const OPERATOR_TEST_TOKEN = "sqra-local-test-operator-token-v1";
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 
 const policy = {
-  version: "sqra-policy-0.4.0",
+  version: "sqra-policy-0.5.0",
   request_ttl_seconds: 300,
   permit_ttl_seconds: 30,
   agents: {
