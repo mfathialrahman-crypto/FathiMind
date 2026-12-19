@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const AGENT = "sqra-local-test-agent-token-v1";
 const OPERATOR = "sqra-local-test-operator-token-v1";
+const LIMITED_AGENT = "sqra-local-public-only-agent-token-v1";
 const headers = (token: string) => ({ authorization: "Bearer " + token, "content-type": "application/json" });
 const newId = () => crypto.randomUUID();
 
@@ -43,6 +44,14 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
     expect(r.data.reason).toBe("destination_not_allowed");
   });
 
+  it("denies a read when the agent lacks the destination data classification", async () => {
+    const r = await api("/v1/requests", {
+      token: LIMITED_AGENT, method: "POST",
+      body: { client_request_id: newId(), action: "read", destination: "sandbox:ledger", payload: { query: "sensitive" } }
+    });
+    expect(r.response.status).toBe(403);
+    expect(r.data.reason).toBe("data_classification_not_allowed");
+  });
   it("does not let agents self-approve non-read operations", async () => {
     const created = await create("write");
     expect(created.response.status).toBe(201);
