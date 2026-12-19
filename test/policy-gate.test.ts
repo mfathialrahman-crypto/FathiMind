@@ -1,4 +1,4 @@
-import { env, SELF } from "cloudflare:test";
+import { SELF } from "cloudflare:test";
 import { describe, expect, it, vi } from "vitest";
 
 const AGENT = "sqra-local-test-agent-token-v1";
@@ -178,24 +178,20 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
   });
 
   it("atomically rejects concurrent replay of the same root decision and nonce", async () => {
-    const ledger = env.RootReplayLedger.getByName("root-replay-test-" + newId());
     const decisionId = newId(), nonce = newId(), expiresAt = Date.now() + 60_000;
-    const claim = () => ledger.fetch(new Request("https://root-ledger.test/claim", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ decision_id: decisionId, nonce, expires_at: expiresAt })
-    }));
+    const claim = () => api("/_test/root-replay/claim", {
+      method: "POST", body: { decision_id: decisionId, nonce, expires_at: expiresAt }
+    });
     const results = await Promise.all([claim(), claim()]);
-    expect(results.map(r => r.status).sort()).toEqual([201, 409]);
+    expect(results.map((r: { response: Response }) => r.response.status).sort()).toEqual([201, 409]);
   });
 
   it("rejects reuse of a root nonce under a different decision ID", async () => {
-    const ledger = env.RootReplayLedger.getByName("root-replay-nonce-test-" + newId());
     const nonce = newId(), expiresAt = Date.now() + 60_000;
-    const claim = (decisionId: string) => ledger.fetch(new Request("https://root-ledger.test/claim", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ decision_id: decisionId, nonce, expires_at: expiresAt })
-    }));
-    expect((await claim(newId())).status).toBe(201);
-    expect((await claim(newId())).status).toBe(409);
+    const claim = (decisionId: string) => api("/_test/root-replay/claim", {
+      method: "POST", body: { decision_id: decisionId, nonce, expires_at: expiresAt }
+    });
+    expect((await claim(newId())).response.status).toBe(201);
+    expect((await claim(newId())).response.status).toBe(409);
   });
 });
