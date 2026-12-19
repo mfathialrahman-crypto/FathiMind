@@ -48,6 +48,8 @@ PROJECTS / CONNECTORS / SANDBOX DESTINATIONS
 
 ## v0.4 implemented changes
 
+The role hierarchy, reserved root actions, and safe autonomous capability set are encoded once in `src/sovereign-model.ts`; the root signature verifier consumes that reserved-action registry. Regression tests assert unique role IDs, ordered authority levels, and root-only powers.
+
 1. **Named operator principals:** operator bearer tokens are mapped to explicit principal IDs using a hash map. Approval evidence records `operator:<principal-id>`; the generic `operator:authenticated` identity is removed.
 2. **Full policy fingerprint:** the canonical complete policy document is SHA-256 fingerprinted at request creation and re-hashed before dispatch. A policy change invalidates an outstanding approval even if the version string was mistakenly left unchanged.
 3. **Data classification:** destination classification is assigned by trusted deployment policy, not declared by the requesting agent. Agent identity must include that classification in its allowed scope. Current sandbox destination is classified `internal`; a public-only test principal is denied.
