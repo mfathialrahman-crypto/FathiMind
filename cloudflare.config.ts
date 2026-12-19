@@ -7,16 +7,19 @@ const OPERATOR_TEST_TOKEN = "sqra-local-test-operator-token-v1";
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 
 const policy = {
-  version: "sqra-policy-0.2.0",
+  version: "sqra-policy-0.4.0",
   request_ttl_seconds: 300,
   permit_ttl_seconds: 30,
   agents: {
     "demo-agent": {
       actions: ["read", "write", "send", "delete", "transfer"],
-      destinations: ["sandbox:ledger"]
+      destinations: ["sandbox:ledger"],
+      classifications: ["public", "internal"]
     }
   },
+  destination_classification: { "sandbox:ledger": "internal" },
   auto_approve_actions: ["read"],
+  auto_approve_classifications: ["public", "internal"],
   operator_approval_actions: ["write", "send", "delete", "transfer"]
 };
 
@@ -38,6 +41,7 @@ export default defineConfig(({ mode }) => {
         PolicyCoordinator: exports.durableObject({ storage: "sqlite" }),
         EvidenceVault: exports.durableObject({ storage: "sqlite" }),
         SandboxExecutor: exports.durableObject({ storage: "sqlite" }),
+        SandboxLedger: exports.durableObject({ storage: "sqlite" }),
         SandboxVerifier: exports.durableObject({ storage: "sqlite" })
       },
       env: {
@@ -45,7 +49,9 @@ export default defineConfig(({ mode }) => {
         AGENT_TOKEN_HASHES: testMode
           ? bindings.text(JSON.stringify({ "demo-agent": sha256(AGENT_TEST_TOKEN) }))
           : bindings.secret(),
-        OPERATOR_TOKEN_HASH: testMode ? bindings.text(sha256(OPERATOR_TEST_TOKEN)) : bindings.secret(),
+        OPERATOR_TOKEN_HASHES: testMode
+          ? bindings.text(JSON.stringify({ "root-operator-01": sha256(OPERATOR_TEST_TOKEN) }))
+          : bindings.secret(),
         PERMIT_SIGNING_SECRET: testMode
           ? bindings.text("local-test-only-signing-secret-do-not-deploy")
           : bindings.secret()
