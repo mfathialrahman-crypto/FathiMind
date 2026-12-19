@@ -10,6 +10,11 @@ export type RootDecision = {
 };
 export type SignedRootDecision = { decision: RootDecision; signature: string };
 const encoder = new TextEncoder();
+function ownedArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const owned = new Uint8Array(bytes.byteLength);
+  owned.set(bytes);
+  return owned.buffer;
+}
 const b64url = (value: string): Uint8Array => {
   if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new Error("signature_encoding_invalid");
   const normalized = value.replaceAll("-", "+").replaceAll("_", "/");
@@ -40,6 +45,6 @@ export async function verifyRootDecision(
     if (d.expires_at <= now || d.issued_at > now + 30_000 || d.expires_at - d.issued_at > 120_000 || d.issued_at > d.expires_at) return false;
     if (!signed.signature || signed.signature.length > 256) return false;
     const key = await crypto.subtle.importKey("jwk", publicJwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64url(signed.signature), encoder.encode(canonicalJson(d)));
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, ownedArrayBuffer(b64url(signed.signature)), ownedArrayBuffer(encoder.encode(canonicalJson(d))));
   } catch { return false; }
 }
