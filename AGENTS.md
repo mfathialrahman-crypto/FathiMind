@@ -260,6 +260,7 @@ A clean stopping point is better than unnecessary modifications.
 21. FINAL VERIFICATION
 Before declaring work complete, verify:
 [ ] Requested functionality works
+[ ] Relevant tests pass
 [ ] Build succeeds when applicable
 [ ] Type/lint checks pass when applicable
 [ ] No obvious regression was introduced
@@ -278,4 +279,4 @@ Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
 ---
-Last verified cycle (2026-12-20 10:17 +04): Public Core Pro v2.2.27+pro. Local clone: 48/48 pytest passed, 98% coverage, mypy --strict clean. Versions aligned (version.py + pyproject.toml + README). No open P0/P1 on public surface. Continuous improvement active.
+Last verified cycle (2026-12-20 13:18 +04): Public Core Pro v2.2.27+pro. Latest documented verification: 52/52 pytest passed, 99% coverage, mypy --strict clean (Core Pro AGENTS + successful CI). Versions aligned. No open P0/P1 on public surface. Continuous improvement active.
