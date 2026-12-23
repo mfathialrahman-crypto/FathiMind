@@ -31,7 +31,7 @@ INPUT (host telemetry)
 
 ---
 
-## Live Ecosystem (2026-12-20)
+## Live Ecosystem (2026-12-23)
 
 | Repository | Layer | Version | Cadence |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ INPUT (host telemetry)
 | [SovereignEvolution](https://github.com/mfathialrahman-crypto/SovereignEvolution) | Permanent evolution engine | v1.44 | daily 03:00 UTC |
 | [MFR Adaptive Intelligence Core Pro](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro) | **Public** transparent analysis | v2.2.27+pro | continuous |
 
-Current heads: HelixMind v1.2 with long-window baseline; MFR-Cognition v4.2.257 with expanded host metrics (uptime, battery, CPU freq, temperatures, I/O), hardened redaction and decision traces; AetherMind v1.3 with optional sibling envelope ingest; SovereignEvolution v1.44 with completed targets. Shared schemas (RFC-0001) under `schemas/`. Public Core Pro at v2.2.27+pro (zero-dependency MIT; pure Beta posterior CI; Production Decision Layer with expected_utility, risk_adjusted_confidence, ranked_actions, recommended_action, evidence_summary; CLI fixed so JSON file paths work correctly via positional argument and `--demo` flag; pure-Python report validator; decision-contract fields + prior_belief validation; from_json hardening with ISO 8601 created_at; AGENTS.md constitution present; CI green with matrix 3.10–3.13; 48/48 pytest, 98% coverage verified).
+Current heads: HelixMind v1.2 with long-window baseline; MFR-Cognition v4.2.257 with expanded host metrics (uptime, battery, CPU freq, temperatures, I/O), hardened redaction and decision traces; AetherMind v1.3 with optional sibling envelope ingest; SovereignEvolution v1.44 with completed targets. Shared schemas (RFC-0001) under `schemas/`. Public Core Pro at v2.2.27+pro (zero-dependency MIT; pure Beta posterior CI; Production Decision Layer with expected_utility, risk_adjusted_confidence, ranked_actions, recommended_action, evidence_summary; CLI fixed so JSON file paths work correctly via positional argument and `--demo` flag; pure-Python report validator; decision-contract fields + prior_belief validation; from_json hardening with ISO 8601 created_at; AGENTS.md constitution present; latest default-branch workflow conclusion success (run 51198219351); independent local check 2026-12-23 on Python 3.10.22: 52 passed, 99% coverage on mfr_core_pro (line 477 uncovered), mypy --strict clean. The 3.10–3.13 matrix was not re-run in this check).
 
 ---
 
