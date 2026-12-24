@@ -201,16 +201,20 @@ This is a limited read-only snapshot. The commit identifiers below are the newes
 
 | Repository | Newest commit located | Current finding |
 | --- | --- | --- |
-| FathiMind HQ | [bed85ce](https://github.com/mfathialrahman-crypto/FathiMind/commit/bed85ce80b5e048814056806c8f2ae3e2de2bed2), 2026-12-23 18:38 +04 | Commit updates AGENTS review note; HQ README and AGENTS fetched. Current main SHA and current workflow run not established in this cycle. |
+| FathiMind HQ | [bed85ce](https://github.com/mfathialrahman-crypto/FathiMind/commit/bed85ce80b5e048814056806c8f2ae3e2de2bed2), 2026-12-23 18:38 +04 | Associated push run [#623](https://github.com/mfathialrahman-crypto/FathiMind/actions/runs/51358397690) succeeded; its only validation job checked required handbook files. Current main SHA not established. |
 | Core Pro | [cb70ea2](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/commit/cb70ea203bfddf6ed28d4bed80d74b8ff658ef15), 2026-12-22 02:21 +04 | Commit message reports 52/52 pytest, 99% coverage and mypy strict; tests not rerun here. A guessed package path returned 404 and is not evidence of a repository defect. |
 | Public Signals | [0fff12f](https://github.com/mfathialrahman-crypto/fathimind-public-signals/commit/0fff12f810a164e4e408f935e05a77ae075fd623), 2026-12-20 19:21 +04 | `STATUS.md` reports Core Pro 2.2.27+pro; current main workflow hard-codes 2.2.19+pro. This is a directly observed source-level mismatch. |
-| Security Lint | [74afdbe](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/commit/74afdbe1c295abdfecffeefc03c27e9b8a98dc10), 2026-12-13 07:15 +04 | Commit updates AGENTS review stamp. Workflow, latest CI and open PR state were not retrieved in this cycle. |
+| Security Lint | [74afdbe](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/commit/74afdbe1c295abdfecffeefc03c27e9b8a98dc10), 2026-12-13 07:15 +04 | Associated push run [#34](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions/runs/49060542069) succeeded on Python 3.10, 3.11 and 3.12. Workflow source and open PR state were not retrieved; no claim about current PR #5. |
 
 ### Current cross-project defect
 
-The Public Signals main workflow at `.github/workflows/ci.yml` assigns `CURRENT="2.2.19+pro"` and greps that value in `STATUS.md` and `README.md`. The fetched `STATUS.md` states `Public Core Pro: 2.2.27+pro`. The mismatch is confirmed from the two current file contents; the latest failing Actions run and PR status were not retrieved through the connected GitHub API in this cycle.
+The Public Signals main workflow at `.github/workflows/ci.yml` assigns `CURRENT="2.2.19+pro"` and greps that value in `STATUS.md` and `README.md`. The fetched `STATUS.md` states `Public Core Pro: 2.2.27+pro`. The mismatch is confirmed from the two fetched file contents. The associated push run [#237](https://github.com/mfathialrahman-crypto/fathimind-public-signals/actions/runs/50668989441) failed specifically at the version-alignment step. These are commit-associated runs, not a proof of the latest run on the default branch. Open PR state was not established by the connected search.
 
 ## 13. Change log and decisions
+
+### 2026-12-24 — CI evidence refinement
+- Retrieved commit-associated workflow runs and job summaries: HQ #623 success (handbook file checks only); Core Pro #1271 success (version consistency, Python 3.10–3.13, strict type check); Public Signals #237 failure at the version-alignment step; Security Lint #34 success (Python 3.10–3.12).
+- These are runs associated with the searched commits, not necessarily the newest runs on each default branch.
 
 ### 2026-12-24 — baseline refresh
 - Replaced the stale 2026-12-23 baseline with the newest commit-search observations available in this cycle.
