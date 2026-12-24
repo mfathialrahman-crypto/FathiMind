@@ -1,6 +1,6 @@
 # FathiMind Central Orchestrator — Architecture & Operating Charter
 
-**Document status:** Proposed reference architecture; submitted for review on 2026-12-24.  
+**Document status:** Proposed reference architecture; prepared on an isolated feature branch on 2026-12-24. No PR was opened because an earlier Central Orchestrator PR (#20) is known to exist and its current state could not be retrieved.  
 **Owner:** FathiMind project owner.  
 **Management scope:** Four public repositories only: FathiMind, MFR Adaptive Intelligence Core Pro, FathiMind Public Signals, and Skill Collision Security Lint.  
 **Execution status:** This document is not an autonomous runtime and does not itself schedule, dispatch, execute, or continuously monitor work.
@@ -216,6 +216,9 @@ The Public Signals main workflow at `.github/workflows/ci.yml` assigns `CURRENT=
 - Replaced the stale 2026-12-23 baseline with the newest commit-search observations available in this cycle.
 - Corrected the evidence standard: repository-scoped commit search does not prove a commit is the current default-branch head.
 - Confirmed Public Signals workflow hard-codes 2.2.19+pro while STATUS reports 2.2.27+pro.
+- Branch `docs/central-orchestrator-baseline-20261224` was created from HQ commit `bed85ce80b5e048814056806c8f2ae3e2de2bed2`; charter commit: `007a7daf03e9738ee9f5a9e513ea4c3eed1b9175`.
+- The GitHub workflow-runs lookup for the charter commit returned an empty list for `push`; no documentation CI result is claimed.
+- No PR was opened to avoid a duplicate while the earlier Central Orchestrator PR #20 remains unresolved/unreconciled.
 - Did not modify `main`, merge PRs, deploy, or alter production data.
 - Open: retrieve authoritative default-branch refs, open PRs and current Actions jobs for all four repositories; inspect Security Lint workflow; resolve Public Signals version source-of-truth.
 
