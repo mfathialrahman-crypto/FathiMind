@@ -176,3 +176,11 @@ Unchecked items are not implemented. This PR contains specifications only; it do
 ## 16. Change log
 
 - 2026-12-25: Initial IAVS v1.0 specification, record schema, prompt pack, CLI validator, synthetic fixture, regression tests, and CI validation job added on an isolated feature branch. No provider integration, subscription, account, deployment, or production change was performed.
+
+
+### Exact-head CI evidence
+
+- GitHub Actions run [#653](https://github.com/mfathialrahman-crypto/FathiMind/actions/runs/51802602925) completed with SUCCESS on commit `8322b08b0badde5f94e7fdcca6c048a5ce760e7f` before the following documentation-discoverability updates.
+- The schema validator accepted the synthetic record.
+- All 8 IAVS regression tests passed in 0.027 seconds.
+- This CI run validates the validator/schema/tests on that exact commit; it does not establish provider connectivity, external-model independence, or production readiness.
