@@ -157,8 +157,8 @@ Keep only the minimum data needed for reproducibility. Never store credentials o
 - [x] Blind critique and disagreement handling defined.
 - [x] Privacy, security, and approval boundaries defined.
 - [x] Adapter contract and unavailable states defined.
-- [ ] JSON Schema validated by an actual validator.
-- [ ] Automated workflow and UI integration.
+- [x] JSON Schema validator and policy-gate test suite implemented; awaiting exact-branch CI execution.
+- [ ] Full provider orchestration and UI integration (the CI validator is implemented; provider automation is not).
 - [ ] Live provider adapter(s), after owner selection and explicit authorization.
 - [ ] End-to-end tests with real provider accounts and redacted test data.
 
@@ -175,4 +175,4 @@ Unchecked items are not implemented. This PR contains specifications only; it do
 
 ## 16. Change log
 
-- 2026-12-25: Initial IAVS v1.0 specification and record schema prepared on an isolated feature branch. No provider integration, runtime code, subscription, account, deployment, or production change was performed.
+- 2026-12-25: Initial IAVS v1.0 specification, record schema, prompt pack, CLI validator, synthetic fixture, regression tests, and CI validation job added on an isolated feature branch. No provider integration, subscription, account, deployment, or production change was performed.
