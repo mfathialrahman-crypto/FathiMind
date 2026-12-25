@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mfathialrahman-crypto/FathiMind/blob/main/schemas/ai_verification_record.schema.json",
+  "title": "FathiMind Independent AI Verification Record",
+  "description": "Provider-neutral, redacted audit record for claim-level AI output verification. A record does not establish that a claim is true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "review_id", "created_at", "risk_tier", "task_scope", "data_classification", "claims", "overall_disposition", "review_status"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "review_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "risk_tier": {"enum": ["R0", "R1", "R2", "R3", "R4"]},
+    "task_scope": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "data_classification": {"enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL", "RESTRICTED"]},
+    "redaction_note": {"type": "string", "maxLength": 2000},
+    "primary_provider": {"$ref": "#/$defs/provider"},
+    "reviewers": {"type": "array", "items": {"$ref": "#/$defs/reviewer"}},
+    "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}},
+    "tests": {"type": "array", "items": {"$ref": "#/$defs/test"}},
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "description", "resolution"],
+        "properties": {
+          "claim_id": {"type": "string"},
+          "description": {"type": "string"},
+          "resolution": {"enum": ["RESOLVED_BY_EVIDENCE", "UNRESOLVED", "NOT_APPLICABLE"]},
+          "deciding_evidence_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "overall_disposition": {"enum": ["VERIFIED", "PARTIALLY_VERIFIED", "REFUTED", "UNRESOLVED", "NOT_TESTED", "BLOCKED", "REJECTED_FOR_RISK"]},
+    "review_status": {"enum": ["DRAFT", "IN_REVIEW", "ADJUDICATED", "CLOSED"]},
+    "approver": {"type": "string", "maxLength": 256},
+    "approval_rationale": {"type": "string", "maxLength": 4000},
+    "action_readback": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {"type": "boolean"},
+        "status": {"enum": ["NOT_APPLICABLE", "CONFIRMED", "UNKNOWN", "FAILED"]},
+        "evidence_ref": {"type": "string", "maxLength": 2000}
+      }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider_id", "status"],
+      "properties": {
+        "provider_id": {"type": "string"},
+        "model_id": {"type": "string"},
+        "observed_model_label": {"type": "string"},
+        "status": {"enum": ["AVAILABLE", "UNAVAILABLE", "REFUSED", "TIMEOUT", "ERROR", "NOT_CONFIGURED"]},
+        "request_time": {"type": "string", "format": "date-time"},
+        "usage_metadata": {"type": "object"},
+        "safe_response_ref": {"type": "string", "maxLength": 2000}
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer_id", "verdict"],
+      "properties": {
+        "reviewer_id": {"type": "string"},
+        "provider": {"$ref": "#/$defs/provider"},
+        "blind_review": {"type": "boolean"},
+        "verdict": {"enum": ["SUPPORT", "CHALLENGE", "INSUFFICIENT_EVIDENCE", "OUT_OF_SCOPE"]},
+        "findings": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "statement", "claim_type", "status", "evidence"],
+      "properties": {
+        "claim_id": {"type": "string", "minLength": 1},
+        "statement": {"type": "string", "minLength": 1},
+        "claim_type": {"enum": ["FACTUAL", "INTERPRETATION", "FORECAST", "RECOMMENDATION", "CALCULATION", "CODE_BEHAVIOR", "PREFERENCE"]},
+        "status": {"enum": ["VERIFIED", "PARTIALLY_VERIFIED", "REFUTED", "UNRESOLVED", "NOT_TESTED", "BLOCKED", "REJECTED_FOR_RISK"]},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "assumptions": {"type": "array", "items": {"type": "string"}},
+        "uncertainty": {"type": "string"},
+        "rationale": {"type": "string"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "grade", "source_type", "reference", "observed_at"],
+      "properties": {
+        "evidence_id": {"type": "string"},
+        "grade": {"enum": ["E0", "E1", "E2", "E3", "E4"]},
+        "source_type": {"enum": ["MODEL_ASSERTION", "SECONDARY_SOURCE", "PRIMARY_SOURCE", "REPRODUCED_TEST", "DIRECT_OBSERVATION"]},
+        "reference": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "commit_or_version": {"type": "string"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "supports": {"type": "boolean"},
+        "notes": {"type": "string", "maxLength": 2000}
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["test_id", "method", "result"],
+      "properties": {
+        "test_id": {"type": "string"},
+        "method": {"type": "string"},
+        "environment": {"type": "string"},
+        "result": {"enum": ["PASS", "FAIL", "NOT_RUN", "BLOCKED"]},
+        "output_ref": {"type": "string", "maxLength": 2000}
+      }
+    }
+  }
+}
