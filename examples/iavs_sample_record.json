@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "review_id": "IAVS-DEMO-0001",
+  "created_at": "2026-12-25T18:00:00+04:00",
+  "risk_tier": "R2",
+  "task_scope": "Synthetic fixture validating IAVS record format only.",
+  "data_classification": "PUBLIC",
+  "external_processing_approved": false,
+  "redaction_note": "Synthetic example; contains no personal data or secrets.",
+  "primary_provider": {
+    "provider_id": "demo-primary",
+    "model_id": "demo-model",
+    "status": "AVAILABLE",
+    "request_time": "2026-12-25T18:00:00+04:00",
+    "safe_response_ref": "synthetic://primary-output"
+  },
+  "reviewers": [
+    {
+      "reviewer_id": "demo-reviewer",
+      "provider": {
+        "provider_id": "demo-reviewer",
+        "model_id": "demo-review-model",
+        "status": "AVAILABLE",
+        "request_time": "2026-12-25T18:01:00+04:00",
+        "safe_response_ref": "synthetic://review-output"
+      },
+      "blind_review": true,
+      "verdict": "SUPPORT",
+      "findings": [
+        "Synthetic finding; no real model was called."
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C-001",
+      "statement": "This record is a synthetic fixture for validating IAVS schema and policy tests.",
+      "claim_type": "FACTUAL",
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "evidence_id": "E-001",
+          "grade": "E4",
+          "source_type": "REPRODUCED_TEST",
+          "reference": "tests/test_iavs_schema.py",
+          "commit_or_version": "fixture",
+          "observed_at": "2026-12-25T18:02:00+04:00",
+          "supports": true,
+          "notes": "Automated test validates this fixture."
+        }
+      ],
+      "assumptions": [],
+      "uncertainty": "This validates the fixture format only, not an external factual claim.",
+      "rationale": "Synthetic test fixture."
+    }
+  ],
+  "tests": [
+    {
+      "test_id": "schema-fixture",
+      "method": "Validate against Draft 2020-12 schema and policy checks.",
+      "environment": "GitHub Actions / Python 3.12",
+      "result": "PASS",
+      "output_ref": "CI test output"
+    }
+  ],
+  "conflicts": [],
+  "overall_disposition": "VERIFIED",
+  "review_status": "ADJUDICATED",
+  "approver": "Synthetic test fixture only",
+  "approval_rationale": "No consequential action; example exists only for automated tests."
+}
