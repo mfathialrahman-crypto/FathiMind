@@ -175,7 +175,7 @@ Unchecked items are not implemented. This PR contains specifications only; it do
 
 ## 16. Change log
 
-- 2026-12-25: Initial IAVS v1.0 specification, record schema, prompt pack, CLI validator, synthetic fixture, regression tests, and CI validation job added on an isolated feature branch. No provider integration, subscription, account, deployment, or production change was performed.
+- 2026-12-25: Initial IAVS v1.0 specification, record schema, prompt pack, CLI validator, synthetic fixture, regression tests, and CI validation job added on an isolated feature branch. README discoverability and the cross-cutting architecture reference were also added. No provider integration, subscription, account, deployment, or production change was performed.
 
 
 ### Exact-head CI evidence
