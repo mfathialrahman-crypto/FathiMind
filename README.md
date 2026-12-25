@@ -131,6 +131,10 @@ Automation is GitHub Actions on each repository.
 
 ---
 
+## Assurance and Independent AI Verification
+
+IAVS is a provider-neutral, cross-cutting assurance specification and manual workflow. It does not replace the four runtime engines, connect external providers, or authorize actions. The branch includes a JSON Schema, a policy validator, synthetic fixture, regression tests, and CI checks. See [IAVS architecture and operating model](docs/independent-ai-verification.md), [review prompt pack](docs/ai-verification-prompts.md), and [record schema](schemas/ai_verification_record.schema.json).
+
 ## Docs
 
 - [Architecture](docs/architecture.md)
