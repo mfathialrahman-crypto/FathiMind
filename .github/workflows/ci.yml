@@ -2,7 +2,7 @@ name: HQ Handbook Check
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, "feat/independent-ai-verification-v1" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
