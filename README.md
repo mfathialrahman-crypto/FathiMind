@@ -83,6 +83,18 @@ Schemas: [`schemas/`](./schemas/).
 
 ---
 
+
+## Independent AI Verification (IAVS)
+
+IAVS is a cross-cutting assurance layer for material AI outputs. It evaluates atomic claims using traceable evidence, adversarial review, reproducible checks, risk tiers, and human adjudication. It is not a fifth runtime engine and does not imply live connections to external AI providers.
+
+- [IAVS specification](docs/independent-ai-verification.md)
+- [Provider-neutral review prompts](docs/ai-verification-prompts.md)
+- [Verification record schema](schemas/ai_verification_record.schema.json)
+- [CLI validator](scripts/validate_iavs_record.py)
+
+The manual workflow is available without paid APIs or provider connections. Never send RESTRICTED data to external providers; CONFIDENTIAL data requires explicit owner approval and provider-specific data-control review.
+
 ## Quality
 
 Quality is HelixMind's health model plus the evolution rule:
