@@ -1,8 +1,8 @@
 # Independent AI Verification System (IAVS)
-**Version:** 1.0.0  
-**Status:** Proposed assurance specification. The manual workflow is usable immediately; automated provider connections are not implemented by this document.  
+**Version:** 1.0.1  
+**Status:** Proposed assurance specification with a usable manual workflow and an implemented schema/policy validator. Exact-head CI for the latest hardening changes is pending; automated provider connections are not implemented.  
 **Owner:** FathiMind project owner  
-**Date:** 2026-12-25
+**Date:** 2026-12-27
 
 ## 1. Mission and governing rule
 
@@ -157,17 +157,21 @@ Keep only the minimum data needed for reproducibility. Never store credentials o
 - [x] Blind critique and disagreement handling defined.
 - [x] Privacy, security, and approval boundaries defined.
 - [x] Adapter contract and unavailable states defined.
-- [x] JSON Schema validator and policy-gate test suite implemented; awaiting exact-branch CI execution.
+- [x] JSON Schema validator and policy-gate test suite implemented.
+- [x] Validator enforces RFC 3339 date-time formats through JSON Schema FormatChecker.
+- [x] A claim marked VERIFIED must have explicitly supporting E2/E3/E4 evidence; E1 model assertion alone is insufficient.
+- [x] R3/R4 VERIFIED claims require E3/E4 supporting evidence, in addition to human adjudication.
+- [ ] Latest hardening revision has not yet passed an exact-head CI run; do not treat the new tests as passed until CI confirms them.
 - [ ] Full provider orchestration and UI integration (the CI validator is implemented; provider automation is not).
 - [ ] Live provider adapter(s), after owner selection and explicit authorization.
 - [ ] End-to-end tests with real provider accounts and redacted test data.
 
-Unchecked items are not implemented. This PR contains specifications only; it does not connect providers, run models in parallel, or automate review.
+Unchecked items are not implemented. This feature branch contains the specification, schema, prompt pack, validator, synthetic fixture, tests, and CI workflow. It does not connect providers, run models in parallel, or automate review.
 
 ## 15. Rollout
 
 1. **Phase 0 — Manual protocol:** use this specification and record schema for selected R2+ tasks. No new subscription.
-2. **Phase 1 — Local validation:** add schema validation and synthetic fixtures.
+2. **Phase 1 — Local validation:** schema validation, synthetic fixture, CLI validator, and regression tests are implemented; latest hardening awaits exact-head CI.
 3. **Phase 2 — Provider selection:** compare current terms, data controls, quality on a fixed evaluation set, latency, and total cost. Owner chooses providers.
 4. **Phase 3 — Adapters:** implement one adapter at a time behind explicit configuration, with manual fallback and no default external data transmission.
 5. **Phase 4 — Governance integration:** connect records to the Central Orchestrator and existing Notion audit pages without duplicating sources of truth.
@@ -176,6 +180,7 @@ Unchecked items are not implemented. This PR contains specifications only; it do
 ## 16. Change log
 
 - 2026-12-25: Initial IAVS v1.0 specification, record schema, prompt pack, CLI validator, synthetic fixture, regression tests, and CI validation job added on an isolated feature branch. README discoverability and the cross-cutting architecture reference were also added. No provider integration, subscription, account, deployment, or production change was performed.
+- 2026-12-27: Hardened the validator to enforce date-time formats, evidence-backed VERIFIED claims, and E3/E4 support for R3/R4 VERIFIED claims. Expanded regression coverage from 8 to 13 tests. The updated exact-head CI result is pending.
 
 
 ### Exact-head CI evidence
@@ -184,3 +189,8 @@ Unchecked items are not implemented. This PR contains specifications only; it do
 - The schema validator accepted the synthetic record.
 - All 8 IAVS regression tests passed in 0.027 seconds.
 - This CI run validates the validator/schema/tests on that exact commit; it does not establish provider connectivity, external-model independence, or production readiness.
+
+
+## 17. Current branch integration state
+
+The IAVS feature branch is isolated and has diverged from `main`. The latest comparison reports 16 commits ahead and 16 behind. This is a reconciliation blocker: do not merge this branch as-is. Rebase or port the IAVS changes onto a fresh branch from current `main`, resolve conflicts, and run the complete HQ workflow on the resulting exact head before proposing integration. No merge, pull request, or production action is authorized by this specification.
