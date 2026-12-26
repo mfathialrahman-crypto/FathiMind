@@ -5,6 +5,9 @@ All notable changes to the FathiMind handbook and shared contracts are documente
 The format is based on Keep a Changelog, and this project adheres to semantic versioning where applicable for the handbook.
 
 ## [Unreleased]
+### Documented
+- Independent verification cycle (2026-12-26T12:20+04): Fresh local clones of public surface. Core Pro main: 54/54 pytest, 100% coverage. Handbook tests 4/4. AGENTS.md constitution review stamp refreshed to 2026-12-26 12:20 +04 and saved to main on FathiMind HQ, Core Pro, and public-signals. Constitution confirmed present and consistent. No P0/P1 issues. Stability preserved. Continuous improvement cycle active.
+
 ### Added
 - RFC-0003 and `schemas/side_effect.schema.json`: externally verified side-effect ledger with UNKNOWN recovery state (addresses issue #13).
 - Design notes in `docs/side_effect_ledger.md`.
