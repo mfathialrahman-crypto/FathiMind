@@ -2,7 +2,7 @@ name: HQ Handbook Check
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, "feat/iavs-v1.1-mainline-20261227" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
