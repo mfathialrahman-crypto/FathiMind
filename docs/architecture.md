@@ -76,6 +76,11 @@ These four objects are the shared language. Implementation of `shared-contracts`
 
 External mutating actions use an additional contract (`schemas/side_effect.schema.json`) that requires independent destination evidence for CONFIRMED and treats unproven outcomes as UNKNOWN (not auto-retryable). See `docs/side_effect_ledger.md`.
 
+
+## Independent AI Verification System (IAVS)
+
+IAVS is a cross-cutting assurance layer, not a fifth engine and not a provider integration. It reviews material outputs from any engine through atomic claims, traceable evidence, risk-based independent critique, deterministic tests, and human adjudication. It is read-only by default. The specification, prompts, record schema, policy validator, synthetic fixture, and regression tests are documented in [IAVS](independent-ai-verification.md). External model providers remain disconnected unless the owner explicitly selects and authorizes them.
+
 ## Non-goals
 
 - Merging the four repositories
