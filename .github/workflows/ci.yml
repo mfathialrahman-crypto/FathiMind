@@ -19,12 +19,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check required handbook files
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Handbook tests
+        run: pip install pytest==9.2.0 && python -m pytest tests -q --tb=short
+
+      - name: Align handbook with public Core Pro
         run: |
-          echo "Validating FathiMind HQ surface..."
-          for f in README.md AGENTS.md CHANGELOG.md LICENSE SECURITY.md CONTRIBUTING.md; do
-            test -f "$f" || { echo "Missing $f"; exit 1; }
-          done
-          test -d docs || exit 1
-          test -d schemas || exit 1
-          echo "All required files and directories present."
+          curl -fsSL --retry 3 -o /tmp/core_version.py \
+            https://raw.githubusercontent.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/main/version.py
+          curl -fsSL --retry 3 -o /tmp/core_ci.yml \
+            https://raw.githubusercontent.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/main/.github/workflows/run-demo.yml
+          python scripts/check_surface.py \
+            --root . \
+            --version-py /tmp/core_version.py \
+            --core-workflow /tmp/core_ci.yml

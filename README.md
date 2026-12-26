@@ -6,7 +6,7 @@
 
 **Human-centric cognitive engineering operating system.**
 
-[![Status](https://img.shields.io/badge/Ecosystem-Live-brightgreen)](https://github.com/mfathialrahman-crypto)
+[![Status](https://img.shields.io/badge/Ecosystem-Handbook-blue)](https://github.com/mfathialrahman-crypto)
 [![CI](https://github.com/mfathialrahman-crypto/FathiMind/workflows/HQ%20Handbook%20Check/badge.svg)](https://github.com/mfathialrahman-crypto/FathiMind/actions/workflows/ci.yml)
 [![Public Core](https://img.shields.io/badge/Public%20Core-MIT%20v2.2.27%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
@@ -31,7 +31,7 @@ INPUT (host telemetry)
 
 ---
 
-## Live Ecosystem (2026-12-25)
+## Ecosystem heads (2026-12-26)
 
 | Repository | Layer | Version | Cadence |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ INPUT (host telemetry)
 | [SovereignEvolution](https://github.com/mfathialrahman-crypto/SovereignEvolution) | Permanent evolution engine | v1.44 | daily 03:00 UTC |
 | [MFR Adaptive Intelligence Core Pro](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro) | **Public** transparent analysis | v2.2.27+pro | continuous |
 
-Current heads: HelixMind v1.2 with long-window baseline; MFR-Cognition v4.2.257 with expanded host metrics (uptime, battery, CPU freq, temperatures, I/O), hardened redaction and decision traces; AetherMind v1.3 with optional sibling envelope ingest; SovereignEvolution v1.44 with completed targets. Shared schemas (RFC-0001) under `schemas/`. Public Core Pro at v2.2.27+pro (zero-dependency MIT; pure Beta posterior CI; Production Decision Layer with expected_utility, risk_adjusted_confidence, ranked_actions, recommended_action, evidence_summary; CLI fixed so JSON file paths work correctly via positional argument and `--demo` flag; pure-Python report validator; decision-contract fields + prior_belief validation; from_json hardening with ISO 8601 created_at; AGENTS.md constitution present; CI green with matrix 3.10–3.13; 53/53 pytest, 100% coverage verified on 2026-12-25).
+Current heads: HelixMind v1.2 with long-window baseline; MFR-Cognition v4.2.257 with expanded host metrics (uptime, battery, CPU freq, temperatures, I/O), hardened redaction and decision traces; AetherMind v1.3 with optional sibling envelope ingest; SovereignEvolution v1.44 with completed targets. Shared schemas (RFC-0001) under `schemas/`. Public Core Pro is `2.2.27+pro`. CI fetches that version from core `version.py` and fails this handbook on drift. Coverage is core's `--cov-fail-under=100` gate, not a percent restated here. A local run on 2026-12-26 measured 0 missed lines on `mfr_core_pro.py` with mypy 2.5.0 --strict. SQRA Gate A remains blocked on its own security review and is not claimed here.
 
 ---
 
