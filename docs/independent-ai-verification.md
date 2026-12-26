@@ -180,7 +180,7 @@ Unchecked items are not implemented. This feature branch contains the specificat
 ## 16. Change log
 
 - 2026-12-25: Initial IAVS v1.0 specification, record schema, prompt pack, CLI validator, synthetic fixture, regression tests, and CI validation job added on an isolated feature branch. README discoverability and the cross-cutting architecture reference were also added. No provider integration, subscription, account, deployment, or production change was performed.
-- 2026-12-27: Hardened the validator to enforce date-time formats, evidence-backed VERIFIED claims, and E3/E4 support for R3/R4 VERIFIED claims. Expanded regression coverage from 8 to 13 tests. The updated exact-head CI result is pending.
+- 2026-12-27: Hardened the validator to enforce date-time formats, evidence-backed VERIFIED claims, and E3/E4 support for R3/R4 VERIFIED claims. Expanded regression coverage from 8 to 13 tests. The first exact-head CI run exposed an over-specific assertion in the invalid-timestamp test; the assertion was corrected to check that format validation rejects the invalid value. The corrected exact-head CI result is pending.
 
 
 ### Exact-head CI evidence
@@ -193,4 +193,4 @@ Unchecked items are not implemented. This feature branch contains the specificat
 
 ## 17. Current branch integration state
 
-The IAVS feature branch is isolated and has diverged from `main`. The latest comparison reports 16 commits ahead and 16 behind. This is a reconciliation blocker: do not merge this branch as-is. Rebase or port the IAVS changes onto a fresh branch from current `main`, resolve conflicts, and run the complete HQ workflow on the resulting exact head before proposing integration. No merge, pull request, or production action is authorized by this specification.
+The IAVS feature branch is isolated and has diverged from `main`. The latest comparison reports 17 commits ahead and 16 behind. This is a reconciliation blocker: do not merge this branch as-is. Rebase or port the IAVS changes onto a fresh branch from current `main`, resolve conflicts, and run the complete HQ workflow on the resulting exact head before proposing integration. No merge, pull request, or production action is authorized by this specification.
