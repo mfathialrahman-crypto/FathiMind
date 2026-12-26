@@ -1,4 +1,4 @@
-"""Regression tests for IAVS schema formats and non-negotiable policy gates."""
+"""Regression tests for IAVS schema, timestamp formats, and policy gates."""
 from __future__ import annotations
 
 import copy
@@ -6,9 +6,9 @@ import json
 import unittest
 from pathlib import Path
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 
-from scripts.validate_iavs_record import policy_errors
+from scripts.validate_iavs_record import datetime_errors, policy_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = json.loads((ROOT / "schemas/ai_verification_record.schema.json").read_text(encoding="utf-8"))
@@ -19,14 +19,24 @@ class IAVSSchemaTests(unittest.TestCase):
     def test_schema_is_valid_draft_2020_12(self):
         Draft202012Validator.check_schema(SCHEMA)
 
-    def test_synthetic_fixture_is_schema_and_format_valid(self):
-        Draft202012Validator(SCHEMA, format_checker=FormatChecker()).validate(FIXTURE)
+    def test_synthetic_fixture_is_schema_and_timestamp_valid(self):
+        Draft202012Validator(SCHEMA).validate(FIXTURE)
+        self.assertEqual(datetime_errors(FIXTURE), [])
 
-    def test_invalid_timestamp_is_rejected_by_format_checker(self):
+    def test_invalid_timestamp_is_rejected(self):
         record = copy.deepcopy(FIXTURE)
         record["created_at"] = "not-a-date"
-        errors = list(Draft202012Validator(SCHEMA, format_checker=FormatChecker()).iter_errors(record))
-        self.assertTrue(errors, "FormatChecker must reject an invalid created_at value.")
+        self.assertTrue(any("created_at" in error for error in datetime_errors(record)))
+
+    def test_nested_provider_timestamp_is_rejected(self):
+        record = copy.deepcopy(FIXTURE)
+        record["primary_provider"]["request_time"] = "2026-99-99T99:99:99Z"
+        self.assertTrue(any("primary_provider.request_time" in error for error in datetime_errors(record)))
+
+    def test_timestamp_without_timezone_is_rejected(self):
+        record = copy.deepcopy(FIXTURE)
+        record["created_at"] = "2026-12-25T18:00:00"
+        self.assertTrue(datetime_errors(record))
 
     def test_synthetic_fixture_passes_policy(self):
         self.assertEqual(policy_errors(FIXTURE), [])
@@ -74,8 +84,7 @@ class IAVSSchemaTests(unittest.TestCase):
         record["risk_tier"] = "R3"
         record["claims"][0]["evidence"][0]["grade"] = "E2"
         record["claims"][0]["evidence"][0]["source_type"] = "SECONDARY_SOURCE"
-        errors = policy_errors(record)
-        self.assertTrue(any("E3/E4" in error for error in errors))
+        self.assertTrue(any("E3/E4" in error for error in policy_errors(record)))
 
     def test_high_impact_review_requires_human_adjudication(self):
         record = copy.deepcopy(FIXTURE)
