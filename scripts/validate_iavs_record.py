@@ -4,15 +4,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 
 ACTIVE_PROVIDER_STATES = {"AVAILABLE", "REFUSED", "TIMEOUT", "ERROR"}
 VERIFIABLE_EVIDENCE_GRADES = {"E2", "E3", "E4"}
 AUTHORITATIVE_EVIDENCE_GRADES = {"E3", "E4"}
+RFC3339_PATTERN = re.compile(
+    r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+)
+DATETIME_KEYS = {"created_at", "updated_at", "request_time", "observed_at"}
 
 
 def _provider_was_used(provider: dict[str, Any] | None) -> bool:
@@ -23,6 +29,38 @@ def _has_external_provider(record: dict[str, Any]) -> bool:
     if _provider_was_used(record.get("primary_provider")):
         return True
     return any(_provider_was_used(item.get("provider")) for item in record.get("reviewers", []))
+
+
+def _walk_datetime_fields(value: Any, path: str = "") -> list[tuple[str, Any]]:
+    found: list[tuple[str, Any]] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            child_path = f"{path}.{key}" if path else key
+            if key in DATETIME_KEYS:
+                found.append((child_path, child))
+            else:
+                found.extend(_walk_datetime_fields(child, child_path))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            found.extend(_walk_datetime_fields(child, f"{path}[{index}]"))
+    return found
+
+
+def datetime_errors(record: dict[str, Any]) -> list[str]:
+    """Validate RFC3339 timestamps without optional jsonschema format extras."""
+    errors: list[str] = []
+    for path, value in _walk_datetime_fields(record):
+        if not isinstance(value, str) or not RFC3339_PATTERN.fullmatch(value):
+            errors.append(f"Invalid RFC3339 date-time at {path}.")
+            continue
+        normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+        try:
+            parsed = datetime.fromisoformat(normalized)
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                raise ValueError("timezone offset required")
+        except ValueError:
+            errors.append(f"Invalid RFC3339 date-time at {path}.")
+    return errors
 
 
 def policy_errors(record: dict[str, Any]) -> list[str]:
@@ -58,10 +96,7 @@ def policy_errors(record: dict[str, Any]) -> list[str]:
             continue
         claim_id = claim.get("claim_id", "<unknown>")
         evidence = claim.get("evidence", [])
-        supporting = [
-            item for item in evidence
-            if item.get("supports") is True
-        ]
+        supporting = [item for item in evidence if item.get("supports") is True]
         if not supporting:
             errors.append(
                 f"VERIFIED claim {claim_id} requires at least one explicitly supporting evidence item."
@@ -117,19 +152,21 @@ def main() -> int:
         print(f"SCHEMA ERROR: {exc}", file=sys.stderr)
         return 2
 
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
     schema_errors = sorted(
-        validator.iter_errors(record),
+        Draft202012Validator(schema).iter_errors(record),
         key=lambda err: list(map(str, err.absolute_path)),
     )
     policy = policy_errors(record)
+    timestamps = datetime_errors(record)
 
-    if schema_errors or policy:
+    if schema_errors or policy or timestamps:
         for error in schema_errors:
             path = ".".join(map(str, error.absolute_path)) or "<root>"
             print(f"SCHEMA VIOLATION at {path}: {error.message}")
         for error in policy:
             print(f"POLICY VIOLATION: {error}")
+        for error in timestamps:
+            print(f"FORMAT VIOLATION: {error}")
         return 1
 
     print(f"VALID: {args.record} conforms to the IAVS schema and policy gates.")
