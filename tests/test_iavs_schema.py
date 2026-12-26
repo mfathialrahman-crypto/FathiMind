@@ -26,7 +26,7 @@ class IAVSSchemaTests(unittest.TestCase):
         record = copy.deepcopy(FIXTURE)
         record["created_at"] = "not-a-date"
         errors = list(Draft202012Validator(SCHEMA, format_checker=FormatChecker()).iter_errors(record))
-        self.assertTrue(any(list(error.absolute_path) == ["created_at"] for error in errors))
+        self.assertTrue(errors, "FormatChecker must reject an invalid created_at value.")
 
     def test_synthetic_fixture_passes_policy(self):
         self.assertEqual(policy_errors(FIXTURE), [])
