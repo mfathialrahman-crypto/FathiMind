@@ -16,7 +16,7 @@ ACTIVE_PROVIDER_STATES = {"AVAILABLE", "REFUSED", "TIMEOUT", "ERROR"}
 VERIFIABLE_EVIDENCE_GRADES = {"E2", "E3", "E4"}
 AUTHORITATIVE_EVIDENCE_GRADES = {"E3", "E4"}
 RFC3339_PATTERN = re.compile(
-    r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
 )
 DATETIME_KEYS = {"created_at", "updated_at", "request_time", "observed_at"}
 
