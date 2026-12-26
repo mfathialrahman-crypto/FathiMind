@@ -1,0 +1,53 @@
+name: SQRA Policy Gate — Build and Security Tests
+
+on:
+  push:
+    branches:
+      - "feat/sqra-*"
+  pull_request:
+    branches: [main]
+    paths:
+      - "cloudflare.config.ts"
+      - "src/**"
+      - "test/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "vitest.config.ts"
+      - "docs/policy-gate-v0.2.md"
+      - "docs/root-authority-v0.3.md"
+      - "docs/sovereign-architecture-v0.4.md"
+      - "docs/sqra-v0.5-gate-a-security-review.md"
+      - ".github/workflows/policy-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sqra-policy-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v7.1.0
+        with:
+          node-version: "22.19.0"
+      - name: Reset npm resolver cache
+        run: npm cache clean --force
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Generate Cloudflare runtime types and type-check
+        run: npm run typecheck
+      - name: Run Workers-runtime security tests
+        run: npm test
+      - name: Build Worker without deploying
+        run: npm run build
