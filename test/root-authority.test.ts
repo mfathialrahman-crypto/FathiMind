@@ -51,4 +51,20 @@ describe("SQRA Root Authority signature contract", () => {
     }] });
     expect(await resolveTrustedRootKey(registry, expected.rootKeyId)).toBeNull();
   });
+  it("fails closed when the trust registry cannot be read", async () => {
+    const f = await fixture();
+    expect(await resolveTrustedRootKey("{", expected.rootKeyId)).toBeNull();
+    expect(await resolveTrustedRootKey("", expected.rootKeyId)).toBeNull();
+    expect(await resolveTrustedRootKey("null", expected.rootKeyId)).toBeNull();
+    expect(await resolveTrustedRootKey(JSON.stringify({ version: 2, keys: [] }), expected.rootKeyId)).toBeNull();
+    const overflow = Array.from({ length: 33 }, () => ({ key_id: "other", status: "active" }));
+    expect(await resolveTrustedRootKey(JSON.stringify({ version: 1, keys: overflow }), expected.rootKeyId)).toBeNull();
+    expect(await verifyRootDecisionFromRegistry(f.signed, "{", expected)).toBe(false);
+  });
+  it("fails closed on a non-finite number and a malformed signature", async () => {
+    expect(() => canonicalJson(Number.NaN)).toThrow(/non_finite_number/);
+    const f = await fixture();
+    f.signed.signature = "%%%";
+    expect(await verifyRootDecision(f.signed, f.publicJwk, expected)).toBe(false);
+  });
 });
