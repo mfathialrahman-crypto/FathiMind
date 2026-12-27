@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-27 17:30 +04): Independent verification of public Core Pro (v2.2.27+pro). 54/54 pytest passed, 100% coverage. Public signals 6/6 passed. Handbook surface aligned. Constitution updated with LONG HORIZON and re-stamped. No P0/P1. Continuous improvement active.
+Last verified cycle (2026-12-27 20:21 +04): Independent remote inspection of public surface (FathiMind HQ, MFR-Adaptive-Intelligence-Core-Pro v2.2.27+pro, fathimind-public-signals). Constitution present, consistent, and re-stamped. No P0/P1 issues. Open issue #13 (side-effect ledger) remains for future verified implementation. Continuous improvement active.
