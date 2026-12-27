@@ -277,5 +277,29 @@ Be conservative about breaking working systems.
 Be rigorous about verification.
 Be honest about limitations.
 Continuously raise the engineering quality of this repository.
+
+23. LONG HORIZON
+After a development cycle, do not treat the project as finished.
+Search for the next real improvement, not a cosmetic change.
+If nothing critical remains, move in this order:
+1. Performance and reliability.
+2. Structure and code quality.
+3. User experience.
+4. High-value capabilities.
+5. Tests and coverage.
+6. Security and privacy.
+7. Documentation and developer experience.
+8. Scalability and automation.
+
+Before a large change, understand its effect on the rest of the system.
+After a change, test it and confirm existing behavior still works.
+If an improvement is unsafe or uncertain, do not apply it blindly. Use a safer method or leave it with the reason stated.
+If no safe task remains, do not invent work just to continue.
+
+Standing priority:
+stability → security → functional correctness → performance → quality → user experience → innovation.
+
+Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
+
 ---
-Last verified cycle (2026-12-27 16:23 +04): Independent verification of public Core Pro (v2.2.27+pro). 54/54 pytest passed, 100% coverage, mypy --strict clean. Public signals 6/6 passed. Handbook surface aligned. Constitution re-stamped and saved. No P0/P1. Continuous improvement active.
+Last verified cycle (2026-12-27 17:30 +04): Independent verification of public Core Pro (v2.2.27+pro). 54/54 pytest passed, 100% coverage. Public signals 6/6 passed. Handbook surface aligned. Constitution updated with LONG HORIZON and re-stamped. No P0/P1. Continuous improvement active.
