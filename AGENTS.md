@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-27 17:30 +04): Independent verification of public Core Pro (v2.2.27+pro). 54/54 pytest passed, 100% coverage. Public signals 6/6 passed. Handbook surface aligned. Constitution updated with LONG HORIZON and re-stamped. No P0/P1. Continuous improvement active.
+Last verified cycle (2026-12-27 19:24 +04): Full public-surface review. Core Pro v2.2.27+pro confirmed. Handbook CI and surface alignment scripts present. Open priority remains RFC-0003 side-effect ledger (issue #13). No P0/P1. Constitution re-stamped. Continuous improvement active.
