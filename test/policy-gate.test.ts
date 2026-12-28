@@ -155,20 +155,28 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
     expect(Array.isArray(evidence.data.events)).toBe(true);
   });
 
-  it("rejects reserved root dispatch when the trusted registry is empty and causes no effect", async () => {
-    const decision = {
-      protocol: "mfr-sqra-root-v1", audience: "mfr-sqra-control-plane",
-      root_key_id: "unregistered-root", decision_id: newId(), nonce: newId(),
-      issued_at: Date.now(), expires_at: Date.now() + 30_000,
-      action: "merge_main", target: "mfathialrahman-crypto/FathiMind",
-      payload_sha256: "0".repeat(64), policy_version: "sqra-policy-0.4.0", policy_digest: "0".repeat(64), decision: "approve"
-    };
-    const r = await api("/v1/root/dispatch", {
-      method: "POST", body: { signed: { decision, signature: "ZmFrZQ" }, payload: { merge: true } }
-    });
-    expect(r.response.status).toBe(403);
-    expect(r.data.error).toBe("root_decision_invalid_or_untrusted");
-    expect(r.data.side_effects).toBe(false);
+  it("rejects repeated unauthenticated root dispatch without durable evidence amplification", async () => {
+    const before = await api("/v1/evidence", { token: OPERATOR });
+    expect(before.response.status).toBe(200);
+    const baseline = Number(before.data.total);
+    for (let i = 0; i < 5; i++) {
+      const decision = {
+        protocol: "mfr-sqra-root-v1", audience: "mfr-sqra-control-plane",
+        root_key_id: "unregistered-root", decision_id: newId(), nonce: newId(),
+        issued_at: Date.now(), expires_at: Date.now() + 30_000,
+        action: "merge_main", target: "mfathialrahman-crypto/FathiMind",
+        payload_sha256: "0".repeat(64), policy_version: "sqra-policy-0.5.0", policy_digest: "0".repeat(64), decision: "approve"
+      };
+      const r = await api("/v1/root/dispatch", {
+        method: "POST", body: { signed: { decision, signature: "ZmFrZQ" }, payload: { merge: true } }
+      });
+      expect(r.response.status).toBe(403);
+      expect(r.data.error).toBe("root_decision_invalid_or_untrusted");
+      expect(r.data.side_effects).toBe(false);
+    }
+    const after = await api("/v1/evidence", { token: OPERATOR });
+    expect(after.response.status).toBe(200);
+    expect(Number(after.data.total)).toBe(baseline);
   });
 
   it("does not allow reserved root action names through the ordinary agent request path", async () => {
