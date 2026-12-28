@@ -12,7 +12,7 @@ Disposition: **Gate A remains BLOCKED. This review is not a production-readiness
 - A decision binds protocol, audience, key ID, decision ID, nonce, issuance/expiry, reserved action, target, payload SHA-256, policy version, full policy digest, and approve/deny value.
 - The configured trust registry resolver checks key ID uniqueness, active status, activation time, public-only JWK material, and SHA-256 fingerprint.
 - Root dispatch validates the signed decision against the current target, payload digest, and full current policy digest.
-- A Durable Object SQLite ledger enforces unique decision IDs and nonces under serialized execution.
+- A Durable Object SQLite ledger enforces unique decision IDs and nonces under serialized execution; expired claims are pruned before new claims, duplicate claims return 409, and storage failures return 503 rather than being mislabeled as replay.
 - Ordinary agent request creation accepts only the five configured non-root actions. Reserved root actions are rejected by that path.
 - A verified root decision is deliberately stopped with HTTP 501 because no privileged adapter exists. This is a no-side-effect boundary, not successful execution.
 - The trust registry in the checked configuration is empty. No owner root key is enrolled.
@@ -53,6 +53,7 @@ Earlier Gate A head `c3a49e23240f9fbd2cba6d3a0b7c92fdcf54e8f3` passed 28/28 Work
 - Reserved root action names rejected by ordinary agent request route.
 - Concurrent replay of the same root decision/nonce rejected atomically.
 - Reuse of a nonce under another decision ID rejected.
+- Expired root replay claims are pruned before accepting a new claim; unavailable replay-ledger storage is surfaced as 503.
 - Existing policy tests cover agent auth, destination and classification scopes, policy drift, payload substitution, approval expiry, concurrent dispatch replay, evidence chain verification, and destination read-back.
 
 ## 4.1 Independent finding SQRA-018-AUTH-01 — remediation in progress
