@@ -63,7 +63,7 @@ Remediation committed on the v0.5 branch:
 - Invalid/untrusted root submissions now return 403 without writing a durable evidence event.
 - The regression test sends five distinct unauthenticated invalid root submissions and verifies that the EvidenceVault event total remains unchanged.
 - This removes the identified persistent-write amplification path. It does not replace edge-level rate limiting or prove resistance to CPU/network flooding.
-- Exact-head CI for the remediation is pending; this mitigation is not marked verified until the run passes.
+- Verified on exact reviewed head `d8c1b35b84ebff74f3a45897dfd34b82c06a6e50` by GitHub Actions run `52203386178`: dependency installation PASS, Cloudflare type generation + TypeScript PASS, Workers-runtime tests **30/30 PASS** (3 files), and Worker build PASS. This verifies the bounded-evidence regression on that exact head. The mitigation still does not replace edge-level rate limiting or prove resistance to CPU/network flooding.
 
 ## 4. Residual blockers — no false completion
 
