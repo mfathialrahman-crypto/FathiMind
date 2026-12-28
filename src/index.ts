@@ -521,8 +521,9 @@ export default {
       };
       const verified = await verifyRootDecisionFromRegistry(signed, env.ROOT_TRUST_REGISTRY_JSON || "", expected);
       if (!verified) {
-        try { await writeEvidence(ctx, makeEvent("root-denied:" + crypto.randomUUID(), "root_decision_rejected", "root:verifier", "root", { action: signed.decision.action, key_id: signed.decision.root_key_id, reason: "untrusted_or_invalid_root_decision" })); }
-        catch { return reject("evidence_vault_unavailable", 503); }
+        // Never persist attacker-controlled invalid submissions: doing so would let
+        // unauthenticated callers amplify requests into unbounded durable writes.
+        // Rejected attempts are intentionally not appended to EvidenceVault.
         return reject("root_decision_invalid_or_untrusted", 403, { side_effects: false });
       }
       const ledger = ctx.exports.RootReplayLedger.getByName("sqra-root-replay-ledger-v1");
