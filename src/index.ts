@@ -280,13 +280,21 @@ export class RootReplayLedger extends DurableObject<Env> {
         b.expires_at <= Date.now() || b.expires_at > Date.now() + 120_000) return reject("root_claim_invalid", 400);
     return this.ctx.blockConcurrencyWhile(async () => {
       try {
+        // Expired claims no longer protect a live decision; prune them before
+        // checking uniqueness so the replay ledger does not grow forever.
+        this.ctx.storage.sql.exec("DELETE FROM root_claims WHERE expires_at <= ?", Date.now());
+        const existing = list(this.ctx.storage.sql.exec<{ decision_id: string; nonce: string }>(
+          "SELECT decision_id,nonce FROM root_claims WHERE decision_id=? OR nonce=? LIMIT 1",
+          b.decision_id as string, b.nonce as string
+        ))[0];
+        if (existing) return reject("root_decision_replay", 409);
         this.ctx.storage.transactionSync(() => this.ctx.storage.sql.exec(
           "INSERT INTO root_claims(decision_id,nonce,expires_at) VALUES(?,?,?)",
           b.decision_id as string, b.nonce as string, b.expires_at as number
         ));
         return respond({ claimed: true }, 201);
       } catch {
-        return reject("root_decision_replay", 409);
+        return reject("root_replay_ledger_unavailable", 503);
       }
     });
   }
