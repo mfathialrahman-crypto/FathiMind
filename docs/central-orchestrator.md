@@ -165,6 +165,8 @@ For a documentation change, verify links, paths, terminology, and that every imp
 
 If tests cannot run in the available environment, mark the change **not runtime-verified**. Do not open a change as fully verified merely because its text looks correct.
 
+The [Agent Execution Quality Gate v1.0](./agent-execution-quality-gate-v1.md) defines a task-level evaluation method that separates outcome correctness from execution correctness. Its hard gates cannot be offset by a high average score. It is a proposed evaluation standard only; it is not yet connected to runtime collection, CI enforcement, or production execution.
+
 ## 11. Portfolio dashboard fields
 
 Maintain these fields for each project:
