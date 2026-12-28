@@ -45,6 +45,13 @@ jobs:
         run: npm cache clean --force
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Upload generated dependency lockfile for reproducibility
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sqra-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Generate Cloudflare runtime types and type-check
         run: npm run typecheck
       - name: Run Workers-runtime security tests
