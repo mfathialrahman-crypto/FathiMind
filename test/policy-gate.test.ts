@@ -202,4 +202,23 @@ describe("MFR-SQRA Policy Gate v0.4", () => {
     expect((await claim(newId())).response.status).toBe(201);
     expect((await claim(newId())).response.status).toBe(409);
   });
+
+  it("prunes expired replay claims before accepting a new claim", async () => {
+    const decisionId = newId(), nonce = newId();
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.now());
+      const first = await api("/_test/root-replay/claim", {
+        method: "POST", body: { decision_id: decisionId, nonce, expires_at: Date.now() + 1_000 }
+      });
+      expect(first.response.status).toBe(201);
+      vi.setSystemTime(Date.now() + 2_000);
+      const second = await api("/_test/root-replay/claim", {
+        method: "POST", body: { decision_id: decisionId, nonce, expires_at: Date.now() + 60_000 }
+      });
+      expect(second.response.status).toBe(201);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
