@@ -55,6 +55,16 @@ Earlier Gate A head `c3a49e23240f9fbd2cba6d3a0b7c92fdcf54e8f3` passed 28/28 Work
 - Reuse of a nonce under another decision ID rejected.
 - Existing policy tests cover agent auth, destination and classification scopes, policy drift, payload substitution, approval expiry, concurrent dispatch replay, evidence chain verification, and destination read-back.
 
+## 4.1 Independent finding SQRA-018-AUTH-01 — remediation in progress
+
+The independent review found that unauthenticated invalid root submissions were appended to the durable EvidenceVault, allowing request-to-storage amplification.
+
+Remediation committed on the v0.5 branch:
+- Invalid/untrusted root submissions now return 403 without writing a durable evidence event.
+- The regression test sends five distinct unauthenticated invalid root submissions and verifies that the EvidenceVault event total remains unchanged.
+- This removes the identified persistent-write amplification path. It does not replace edge-level rate limiting or prove resistance to CPU/network flooding.
+- Exact-head CI for the remediation is pending; this mitigation is not marked verified until the run passes.
+
 ## 4. Residual blockers — no false completion
 
 ### A. Root owner key ceremony — NOT IMPLEMENTED
