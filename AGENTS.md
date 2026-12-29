@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-29 08:15 +04): Independent sandbox verification of public Core Pro (54/54 pytest, mypy --strict clean) and public signals (6/6 tests). Constitution consistent and saved. No P0/P1 issues. Continuous improvement active.
+Last verified cycle (2026-12-29 10:25 +04): Added and tested RFC-0003 side-effect ledger reference implementation (src/side_effect_ledger.py, 10/10 pytest). Handbook tests remain green. Constitution consistent and saved. No P0/P1 issues. Continuous improvement active.
