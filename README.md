@@ -8,7 +8,7 @@
 
 [![Status](https://img.shields.io/badge/Ecosystem-Handbook-blue)](https://github.com/mfathialrahman-crypto)
 [![CI](https://github.com/mfathialrahman-crypto/FathiMind/workflows/HQ%20Handbook%20Check/badge.svg)](https://github.com/mfathialrahman-crypto/FathiMind/actions/workflows/ci.yml)
-[![Public Core](https://img.shields.io/badge/Public%20Core-MIT%20v2.2.27%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro)
+[![Public Core](https://img.shields.io/badge/Public%20Core-MIT%20v2.2.28%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
 
 This repository is the headquarters. It is not a list of other people's articles. It is the operating handbook for a system that already runs.
@@ -39,9 +39,9 @@ INPUT (host telemetry)
 | [MFR-Cognition](https://github.com/mfathialrahman-crypto/MFR-Cognition) | Cognitive core | v4.2.257 | every 2 hours |
 | [AetherMind](https://github.com/mfathialrahman-crypto/AetherMind) | Intelligence / reasoning | v1.3 | every 2 hours |
 | [SovereignEvolution](https://github.com/mfathialrahman-crypto/SovereignEvolution) | Permanent evolution engine | v1.44 | daily 03:00 UTC |
-| [MFR Adaptive Intelligence Core Pro](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro) | **Public** transparent analysis | v2.2.27+pro | continuous |
+| [MFR Adaptive Intelligence Core Pro](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro) | **Public** transparent analysis | v2.2.28+pro | continuous |
 
-Current heads: HelixMind v1.2 with long-window baseline; MFR-Cognition v4.2.257 with expanded host metrics (uptime, battery, CPU freq, temperatures, I/O), hardened redaction and decision traces; AetherMind v1.3 with optional sibling envelope ingest; SovereignEvolution v1.44 with completed targets. Shared schemas (RFC-0001) under `schemas/`. Public Core Pro is `2.2.27+pro`. CI fetches that version from core `version.py` and fails this handbook on drift. Coverage is core's `--cov-fail-under=100` gate, not a percent restated here. A local run on 2026-12-26 measured 0 missed lines on `mfr_core_pro.py` with mypy 2.5.0 --strict. SQRA Gate A remains blocked on its own security review and is not claimed here.
+Current heads: HelixMind v1.2 with long-window baseline; MFR-Cognition v4.2.257 with expanded host metrics (uptime, battery, CPU freq, temperatures, I/O), hardened redaction and decision traces; AetherMind v1.3 with optional sibling envelope ingest; SovereignEvolution v1.44 with completed targets. Shared schemas (RFC-0001) under `schemas/`. Public Core Pro is `2.2.28+pro`. CI fetches that version from core `version.py` and fails this handbook on drift. Coverage is core's `--cov-fail-under=100` gate, not a percent restated here. A local run on 2026-12-29 measured 0 missed lines on `mfr_core_pro.py` with mypy --strict. SQRA Gate A remains blocked on its own security review and is not claimed here.
 
 ---
 
