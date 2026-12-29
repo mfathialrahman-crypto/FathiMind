@@ -211,3 +211,44 @@ These are roadmap items, not claims that the capabilities already exist.
 ## 14. Change log
 
 - 2026-12-23: Initial central-orchestrator charter created from inspection of the four public repositories and the existing HQ architecture and RFC-0003. This document is a proposed management design; no engine implementation was changed by this document.
+
+
+## 15. Verification addendum — 2026-12-29 (Asia/Dubai)
+
+This addendum supersedes the historical snapshot in section 12 for the four public repositories reviewed in this cycle. It does not change the proposed/runtime status of this charter.
+
+### Current public portfolio snapshot
+
+| Project | Observed main head | Latest inspected main workflow | Classification |
+| --- | --- | --- | --- |
+| FathiMind HQ | `c8efab9ff5ecb516844c3f7a3ac88d1b01ae3472` | [HQ Handbook Check #722](https://github.com/mfathialrahman-crypto/FathiMind/actions/runs/52481250236), success | Main commit and workflow verified |
+| MFR Adaptive Intelligence Core Pro | `6f6d6c69c6094ae16eb53dd6018b80af5107b87c` | [Core Pro workflow](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/runs/52481137429), success | Main commit and workflow verified |
+| FathiMind Public Signals | `93d3d838` | [Public Signals workflow](https://github.com/mfathialrahman-crypto/fathimind-public-signals/actions/runs/52481197752), success | Main commit and workflow verified |
+| Skill Collision Security Lint | `690d1b28081e18a9021fa9f4c4b847ffba9c0a7e` | [Test #40](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions/runs/51933516340), success on 2026-12-26 | Main head and latest available run verified; no newer run observed |
+
+The Core Pro version read directly from `version.py` is `2.2.27+pro`. Public Signals `STATUS.md` reports the same version and explicitly states that its private-engine entries are handbook echoes, not measurements.
+
+### Material changes since the historical snapshot
+
+- FathiMind main now contains newer verification-stamp commits. The latest observed head is `c8efab9f`; its handbook workflow passed. The commit message reports Core Pro 54/54, 100% coverage, mypy clean, and handbook 4/4, but those test commands were not independently rerun in this cycle.
+- [PR #21](https://github.com/mfathialrahman-crypto/FathiMind/pull/21) adds a zero-dependency RFC-0003 side-effect-ledger reference implementation and ten new tests. Its head workflow [#52295002286](https://github.com/mfathialrahman-crypto/FathiMind/actions/runs/52295002286) succeeded. The PR description reports 14/14 total tests; this is PR/CI evidence, not a local rerun in this cycle.
+- The ledger is explicitly in-memory and requires an external persistence adapter. It is a reference state machine, not a production execution service. The current code's verifier identity and provider acknowledgement are caller-supplied values; independent authentication of the verifier and destination read-back remain integration responsibilities. Concurrency-safe idempotency and durable crash recovery are not established by this in-memory implementation.
+- [PR #20](https://github.com/mfathialrahman-crypto/FathiMind/pull/20) remains a Draft and contains this charter, the Agent Execution Quality Gate, and a dated portfolio baseline. GitHub compare reports the branch is diverged: 4 commits ahead and 87 behind main as of this observation. The charter file is not present on main. Do not merge without reconciliation and review.
+- [PR #5](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/pull/5) contains the YAML frontmatter mapping guard and regression cases. Its head workflow [#50721361765](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions/runs/50721361765) succeeded on 2026-12-21. The fix is still not on main, whose inspected `linter.py` still uses `yaml.safe_load(parts[1]) or {}` and then calls `.get()` without validating the YAML result type. No current-head rerun was performed in this cycle.
+- The Core Pro Worker branch is 30 commits ahead and 153 behind main, with a divergent history. No deployment is claimed.
+
+### Evidence status and limits
+
+- **Verified in this cycle:** repository heads, the latest workflow run metadata above, open PR metadata, the Core Pro version file, Public Signals status snapshot, the main-branch Security Lint parser implementation, PR #21 implementation/tests, and PR #20 branch divergence.
+- **Reported by commit/PR metadata, not independently rerun here:** Core Pro 54/54 tests, 100% coverage, mypy clean, handbook 4/4, and PR #21's 14/14 tests.
+- **Not verified:** runtime integration across all engines, persistent side-effect storage, authenticated independent verifier identity, production dispatch, Worker deployment, and private-engine runtime health.
+- **No local repository test suite was run in this cycle.** No production or device action was attempted.
+
+### Decisions and next actions
+
+1. Keep the Central Orchestrator charter as a proposed management layer until PR #20 is reconciled with current main and its documentation checks pass.
+2. Treat RFC-0003's ledger as a tested in-memory reference only. Before any engine adoption, specify durable storage, atomic idempotency, authenticated approver/verifier identities, strict timestamp parsing, and crash/recovery behavior; add tests for concurrent duplicate proposals and forged verifier claims.
+3. Reconcile PR #5 with current main and rerun its workflow on the resulting head. Do not duplicate its existing fix.
+4. Reconcile the Core Pro Worker branch only after reviewing its full diff against current main; no deployment or merge is authorized by this addendum.
+5. Continue to keep public signals non-sensitive and distinguish handbook echoes from measured private-engine telemetry.
+
