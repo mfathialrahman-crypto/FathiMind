@@ -5,6 +5,45 @@ All notable changes to the FathiMind handbook and shared contracts are documente
 The format is based on Keep a Changelog, and this project adheres to semantic versioning where applicable for the handbook.
 
 ## [Unreleased]
+### Added
+- Reference implementation of RFC-0003 side-effect ledger (`src/side_effect_ledger.py`) with state machine, approval binding, UNKNOWN recovery, and independent verifier confirmation. 10 new tests covering timeout→UNKNOWN, duplicate idempotency, reconciliation, expired/mismatched approval rejection, and verifier-only CONFIRMED. Existing handbook tests remain green (14/14 total). Merged via PR #21.
+
 ### Documented
-- Independent verification cycle (2026-12-30T17:31+04): Local clone handbook tests 4/4 pytest passed. Remote inspection of public surface (FathiMind HQ, Core Pro v2.2.28+pro). Constitution present and consistent. Latest CI green. Open PR #21 noted. AGENTS.md constitution review stamp refreshed to 2026-12-30 17:31 +04 and saved to main on FathiMind HQ. No P0/P1. Continuous improvement active.
-- Independent verification cycle (2026-12-30T15:17+04): Independent remote inspection of public surface (FathiMind HQ, Core Pro v2.2.28+pro, public-signals). Constitution present and consistent. Latest CI green (HQ Handbook Check success). Open PR #21 delivers RFC-0003 side-effect ledger reference implementation with tests. AGENTS.md constitution review stamp refreshed to 2026-12-30 15:17 +04 and saved to main on FathiMind HQ. No P0/P1. Continuous improvement active.
+- Independent verification cycle (2026-12-30T18:40+04): Merged side-effect ledger reference. Local handbook tests 14/14 pytest passed. Constitution present and consistent. Continuous improvement active.
+
+## 2026-12-28 (09:18 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ. Handbook 4/4 pytest; Core Pro 54/54 pytest, 100% coverage, mypy --strict clean. Constitution confirmed present and saved to main. Public Core Pro v2.2.27+pro. No functional changes.
+
+## 2026-12-27 (20:21 +04)
+- AGENTS.md stamped with fresh independent remote verification cycle on HQ, Core Pro, and public-signals. Constitution confirmed present, consistent, and saved to main. Public Core Pro v2.2.27+pro. No functional changes.
+
+## 2026-12-27 (10:17 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ. Handbook 4/4 pytest; Core Pro 54/54 pytest, mypy --strict clean. Constitution confirmed present and saved to main. Public Core Pro v2.2.27+pro. No functional changes.
+
+## 2026-12-27 (09:16 +04)
+- AGENTS.md stamped with fresh independent remote verification cycle on HQ. Constitution confirmed present and consistent and saved to main. Public Core Pro v2.2.27+pro. No functional changes.
+
+## 2026-12-26 (17:29 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ, Core Pro, and public-signals. Local clone: 54/54 pytest, 100% coverage, mypy --strict clean. Constitution confirmed present and saved to main. No functional changes.
+
+## 2026-12-24 (15:17 +04)
+- AGENTS.md stamped with fresh independent remote verification cycle on HQ. Constitution confirmed present and consistent and saved to main. Public Core Pro v2.2.27+pro. No functional changes.
+
+## 2026-12-23 (16:25 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ and public Core Pro. Local clone (SHA 827999b): 52/52 pytest, 99% coverage, mypy --strict clean. Constitution confirmed present and saved to main. Versions aligned. No functional changes.
+
+## 2026-12-23 (13:17 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ and public Core Pro. Local clone (SHA 8b0ebdc): 52/52 pytest, 99% coverage, mypy --strict clean. Constitution confirmed present and saved to main. Versions aligned. No functional changes.
+
+## 2026-12-23 (06:20 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ and public Core Pro. Local clone: 52/52 pytest, 99% coverage, mypy --strict clean. Constitution confirmed present and saved to main. Versions aligned. No functional changes.
+
+## 2026-12-21 (15:17 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ. Local clone of public Core Pro: 52/52 pytest, 99% coverage, mypy --strict clean. Constitution confirmed present and saved to main. Versions aligned. No functional changes.
+
+## 2026-12-21 (11:25 +04)
+- AGENTS.md stamped with fresh independent local verification cycle on HQ and public Core Pro. Local clone: 52/52 pytest, 99% coverage. Constitution confirmed present and saved to main. Versions aligned. No functional changes.
+
+## 2026-12-21 (10:19 +04)
+- AGENTS.md stamped with fresh independent verification cycle linking to public Core Pro status.
+>>>>>>> origin/feat/side-effect-ledger-ref-impl

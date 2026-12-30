@@ -302,4 +302,5 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-30 17:31 +04): Independent remote inspection + local handbook tests (4/4 passed). Public surface (FathiMind HQ, Core Pro v2.2.28+pro, public-signals) stable. Constitution present and consistent. Latest CI green. Open PR #21 delivers RFC-0003 side-effect ledger reference implementation with tests. No P0/P1 issues detected. Continuous improvement active.
+Last verified cycle (2026-12-30 18:40 +04): Merged RFC-0003 side-effect ledger reference implementation (PR #21). Local handbook tests 14/14 passed after merge. Constitution present and consistent. Continuous improvement active.
+

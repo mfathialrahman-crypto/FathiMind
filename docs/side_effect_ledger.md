@@ -55,7 +55,10 @@ Local success is not proof of external effect. The ledger forces every potential
 }
 ```
 
-## Validation
+## Reference implementation
 
-Use any JSON Schema draft 2020-12 validator against `schemas/side_effect.schema.json`.  
-Runtimes should fail closed on schema violation for new side-effect records.
+A zero-dependency reference implementation lives at `src/side_effect_ledger.py`.
+It encodes the state machine, approval binding, UNKNOWN (no auto-retry), reconciliation, and verifier-only CONFIRMED transition.
+Tests in `tests/test_side_effect_ledger.py` cover the RFC-0003 acceptance cases.
+
+Private engines should adopt or adapt this pattern for external tool calls.
