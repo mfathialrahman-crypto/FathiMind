@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-30 19:25 +04): Inspected HQ (FathiMind), confirmed AGENTS.md constitution present and consistent with engineering doctrine. MFR-Cognition at v4.2.257. Continuous improvement active. No critical issues detected in accessible public surface.
+Last verified cycle (2026-12-30 21:23 +04): Independent sandbox verification. Core Pro v2.2.28+pro: 54/54 pytest passed, 100% coverage on mfr_core_pro.py. FathiMind HQ: 14/14 passed. Public surface stable. No P0/P1 issues. Continuous improvement active. AGENTS.md constitution confirmed present.
