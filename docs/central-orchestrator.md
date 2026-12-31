@@ -469,3 +469,29 @@ This is a fully CI-verified feature branch, not a merged or published product.
 - A regression test now checks all three sibling engine versions against their verified main-source versions: MFR-Cognition `4.2.257`, AetherMind `1.3`, HelixMind `1.2`.
 - Branch head: `869710b8ab6b9da894e27ee6790a8dec95012e70`; 3 commits ahead, 0 behind SovereignEvolution main.
 - No CI run or PR exists for this branch. The source change and test are present but remain **not CI-verified** and are not in main.
+
+
+
+## 22. Core Pro Worker and Public Signals review — 2026-12-31 (Asia/Dubai)
+
+### Core Pro Cloudflare Worker PR #19
+
+- PR #19 branch `feat/cloudflare-python-worker-api-20261221` is 30 commits ahead and 169 behind current Core Pro main; GitHub reports it is not mergeable.
+- A spot review of the adapter found a deliberately private scaffold: `workers_dev=false`, preview URLs disabled, and no route/custom domain configured. The README explicitly requires a deny-by-default Cloudflare Access application and MFA before attaching a route.
+- The adapter rejects missing/invalid Content-Length and bodies above 64 KiB before analysis, returns generic errors, avoids logging request bodies, and validates the Core Pro report before returning it.
+- The contract tests cover size limits, malformed lengths, mismatches, invalid JSON, generic error handling, and report validation. They do not import the Cloudflare Worker entrypoint and therefore do not test HTTP method/path routing or real Cloudflare edge authentication.
+- No Cloudflare account, Access application, route, domain, token, deployment, or paid plan was configured. Runtime CPU/latency on Cloudflare remains unbenchmarked.
+- Decision: retain as an experimental scaffold only. Do not merge or deploy this stale branch. Rebuild against current main and add Worker-entrypoint tests before any deployment proposal.
+
+### Public Signals
+
+- Main `STATUS.md` and README correctly label private-engine versions as handbook echoes and explicitly state that this repository does not measure private runtime state.
+- The current echo values match the source versions observed in this review: HelixMind 1.2, MFR-Cognition 4.2.257, SovereignEvolution 1.44; AetherMind is separately described as a handbook echo with its pin check in that repository.
+- Public Signals CI #284 passed on its observed main head. No live private telemetry, host identifiers, or decision payloads are exposed by the snapshot.
+- PR #15 is a one-commit verification-stamp branch, 16 commits behind current main and not mergeable. Do not merge it without reviewing whether its stamp is stale.
+
+### Classification
+
+- **Verified:** PR #19 branch divergence; reviewed Worker source/config/contract tests/README; Public Signals status wording and version echoes; observed main CI results.
+- **Partially verified:** Worker API contract through unit tests; no actual Cloudflare runtime or edge-authentication test.
+- **Not verified:** deployment readiness, Cloudflare plan cost/CPU budget, real Access policy, DNS, and live external API security.
