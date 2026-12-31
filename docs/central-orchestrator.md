@@ -367,3 +367,51 @@ This addendum supersedes the pending latest-head CI note in section 17 for the S
 - **Partially verified:** branch mergeability metadata; no conflict-resolution/reconciliation commit has been created.
 - **Not verified:** complete package archive build/reproducibility, marketplace acceptance, market demand, seller payout eligibility, UAE licensing, and any sales or revenue.
 - **No main branch changes, PR merges, releases, deployments, external publication, payment setup, KYC, or customer contact occurred.**
+
+
+
+## 19. Portfolio pull-request hygiene — 2026-12-31 (Asia/Dubai)
+
+This section records a metadata-level review of open pull requests after the current-main workflow checks. Ahead/behind values are GitHub compare results against the observed main refs; they are not code-review conclusions.
+
+### Main-branch workflow baseline
+
+- FathiMind main `ce2e1b01c614e937895cfd3c2b7a6eb2fb3758eb`: [HQ Handbook Check #753](https://github.com/mfathialrahman-crypto/FathiMind/actions/runs/52821691078) success.
+- Core Pro main `0856589c6c884f64644da3e6d54e084d95469564`: [workflow #1424](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/runs/52821638349) success.
+- Public Signals main `9c91bc258540e3a257db86bf5d7c2436db70423c`: [check #284](https://github.com/mfathialrahman-crypto/fathimind-public-signals/actions/runs/52821751881) success.
+
+These green runs validate the configured workflows at those observed commits; they do not validate stale feature branches or private engine runtime.
+
+### Open PR divergence observed
+
+| Repository | PR | Subject | Ahead | Behind | Observed state |
+| --- | --- | --- | ---: | ---: | --- |
+| FathiMind | #20 | Original Central Orchestrator charter | 5 | 118 | Draft; historical branch |
+| FathiMind | #19 | README test-count correction | 1 | 124 | Open; not mergeable |
+| FathiMind | #18 | SQRA v0.5 root enforcement | 77 | 203 | Draft; not mergeable |
+| FathiMind | #17 | SQRA governance v0.4 | 47 | 203 | Draft; not mergeable |
+| FathiMind | #14 | RFC-0004 cloud control plane | 3 | — | Draft; not mergeable |
+| FathiMind | #12 | Engineering constitution sync | 7 | — | Open; not mergeable |
+| Core Pro | #19 | Cloudflare Python Worker adapter | 30 | 169 | Open; not mergeable |
+| Core Pro | #18 | Restore source/ranked action types | 2 | 203 | Draft; not mergeable |
+| Core Pro | #16 | CI-width risk adjustment | 1 | 287 | Open; not mergeable |
+| Core Pro | #15 | Coverage edge-path tests | 2 | 351 | Open; not mergeable |
+| Core Pro | #14 | CLI TTY restoration | 2 | 368 | Open; not mergeable |
+| Public Signals | #15 | Verification stamp | 1 | 16 | Open; not mergeable |
+
+A dash means the exact ahead/behind pair was not separately compared in this review. Do not infer it.
+
+### Governance decision
+
+- Do not merge any of the listed stale/diverged PRs based only on their titles, old CI, or historical branch descriptions.
+- PR #20's refreshed documentation is maintained on `docs/central-orchestrator-current-20261231`; the old PR description now points to that branch and labels itself historical. The refreshed branch remains separate and unmerged.
+- Core Pro Worker PR #19 is a substantial 30-commit / 9-file integration branch and is 169 commits behind main. It requires full diff, threat-model, deployment-boundary, and reproducibility review before any merge or deployment.
+- Old Core Pro PRs #14–#18 must be checked for whether their changes are already represented in current main before deciding whether to revive or retire them.
+- PR #5 in Security Lint overlaps the YAML parser fix now included and tested in PR #4; do not merge both paths without consolidation.
+- No PR was merged or closed in this cycle. No branch was force-pushed. Main branches remain unchanged.
+
+### Classification
+
+- **Verified:** current main heads and workflow outcomes listed above; open PR metadata; ahead/behind comparisons where numeric values are shown; refreshed PR #20 description.
+- **Not verified:** complete source-level review of every open PR, exact conflict resolution, branch test status for every stale PR, or whether every old PR change is already incorporated into main.
+- **Required before merge:** inspect the complete current diff against current main, run CI on the resulting head, resolve conflicts, and obtain the required human approval.
