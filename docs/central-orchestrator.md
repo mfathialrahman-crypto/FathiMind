@@ -495,3 +495,24 @@ This is a fully CI-verified feature branch, not a merged or published product.
 - **Verified:** PR #19 branch divergence; reviewed Worker source/config/contract tests/README; Public Signals status wording and version echoes; observed main CI results.
 - **Partially verified:** Worker API contract through unit tests; no actual Cloudflare runtime or edge-authentication test.
 - **Not verified:** deployment readiness, Cloudflare plan cost/CPU budget, real Access policy, DNS, and live external API security.
+
+
+
+## 23. Marketplace package contract tests — 2026-12-31 (Asia/Dubai)
+
+The marketplace package now has its own automated contract tests in `tests/test_marketplace_package.py`. These tests guard:
+- valid SKILL.md YAML frontmatter and marketplace skill version 1.0.1;
+- explicit instruction-only scope and absence of bundled scanner/sandbox claims;
+- listing copy that does not overstate automated detection;
+- the synthetic-only sample report disclaimer;
+- required evidence and scope-limit sections in the review rubric.
+
+The first run exposed a whitespace expectation error in the test itself (the SKILL.md has two blank-line separators after frontmatter). The assertion was corrected and the next run passed.
+
+- Latest Security Lint feature head: `6244715192830b8a94351ed557236577a67aeef8`.
+- [GitHub Actions run #55](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions/runs/52874711684) passed on that exact head.
+- Python 3.10, 3.11, and 3.12 each passed all 29 tests.
+- The reconciled branch is now 31 commits ahead and 0 behind main.
+- PR #4 remains Draft and unmerged. PR #5 remains open but its description now identifies it as a historical duplicate; it was not closed.
+
+This additional test layer verifies the package's claims and structure. It does not make the instruction-only skill an executable scanner or certify its detection effectiveness.
