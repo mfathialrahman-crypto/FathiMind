@@ -415,3 +415,34 @@ A dash means the exact ahead/behind pair was not separately compared in this rev
 - **Verified:** current main heads and workflow outcomes listed above; open PR metadata; ahead/behind comparisons where numeric values are shown; refreshed PR #20 description.
 - **Not verified:** complete source-level review of every open PR, exact conflict resolution, branch test status for every stale PR, or whether every old PR change is already incorporated into main.
 - **Required before merge:** inspect the complete current diff against current main, run CI on the resulting head, resolve conflicts, and obtain the required human approval.
+
+
+
+## 20. Private engine source verification — 2026-12-31 (Asia/Dubai)
+
+Read access to the four private engine repositories was confirmed through repository metadata. This permitted direct inspection of their current main source and recent workflow evidence; it does not imply any device or production access.
+
+### Current source versions and cycle evidence
+
+| Engine | Observed main head | Source version | Latest inspected cycle evidence |
+| --- | --- | --- | --- |
+| HelixMind | `4caed0d6589db7c3a41519a7806db880713de23b` | 1.2 in `helix_core.py` | [Cycle #417](https://github.com/mfathialrahman-crypto/HelixMind/actions/runs/52873356422), success; unit-test gate, engine execution, artifact upload, and publish gate all succeeded |
+| MFR-Cognition | `e583738ee1f5e2219d8ec8ab1eebb14ff8c29ed6` | 4.2.257 in `version.py` and `pyproject.toml` | [Cycle #670](https://github.com/mfathialrahman-crypto/MFR-Cognition/actions/runs/52872746053), success; unit-test gate, cognitive cycle, leak rejection, and redacted envelope export succeeded |
+| AetherMind | `c4f6fae9dd46edd0ba0633b6be6abd8fc3979cee` | 1.3 in `core.py` and README | [Cycle #416](https://github.com/mfathialrahman-crypto/AetherMind/actions/runs/52873526562), success; unit-test gate, sibling context checkouts, and engine execution succeeded |
+| SovereignEvolution | `5cfe9a307fd6028a8d69673fc46770b0e36d6122` | 1.44 in `evolution_engine.py` and `evo_runtime.py` | [Daily cycle #109](https://github.com/mfathialrahman-crypto/SovereignEvolution/actions/runs/52726213887), success; unit tests, engine run, chain verification, envelope verification, and artifact commit succeeded |
+
+The latest inspected successful cycle for each repository is evidence that its configured job completed. It is not a substitute for a complete independent source audit or proof that every cross-engine runtime path is correct.
+
+### Integration metadata defect found and corrected on a feature branch
+
+- SovereignEvolution's `ECOSYSTEM` registry in `evolution_engine.py` listed MFR-Cognition as `4.2.215`, while the current MFR-Cognition main source reports `4.2.257`.
+- The registry entry has been corrected to `4.2.257` on feature branch `fix/refresh-mfr-cognition-version-20261231`.
+- A regression test now asserts that the ecosystem registry matches the verified versions of MFR-Cognition `4.2.257`, AetherMind `1.3`, and HelixMind `1.2`.
+- Current feature-branch head: `869710b8ab6b9da894e27ee6790a8dec95012e70`; compare against SovereignEvolution main: 3 commits ahead, 0 behind.
+- This branch has not been run through CI in this cycle. The fix and test are present, but they are **not CI-verified**. No PR was opened and main was not modified.
+
+### Classification
+
+- **Verified:** private repository access metadata; current source files and version declarations; exact latest cycle run metadata and successful job steps; stale MFR version string in SovereignEvolution main; corrected value and regression test on the isolated feature branch.
+- **Partially verified:** cross-engine integration, because workflow steps demonstrate that sibling inputs were checked out/imported but do not prove every runtime scenario.
+- **Not verified:** latest branch test execution for the SovereignEvolution fix, full end-to-end replay across all four engines, device runtime, and long-term scheduled-run reliability.
