@@ -336,3 +336,34 @@ This addendum records work completed after the initial 2026-12-31 baseline above
 2. Consolidate the duplicate YAML-fix PR path without closing or merging it automatically.
 3. Verify the distributable package layout and a reproducible archive build from the reconciled head.
 4. Keep the listing in draft until payout eligibility, licensing, and actual demand are independently established.
+
+
+
+## 18. Verification addendum — 2026-12-31 (Asia/Dubai), final product repair verification
+
+This addendum supersedes the pending latest-head CI note in section 17 for the Security Lint feature branch. It does not authorize merging or publication.
+
+### Exact verified product head
+
+- Security Lint feature branch: `distribution/agensi-skill-security-audit-v1`.
+- Exact head: `efc4ed2e722ee1042318d782bd12e9b26651efcf`.
+- [GitHub Actions run #50](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions/runs/52873690107) completed successfully on that exact head.
+- All matrix jobs passed: Python 3.10, 3.11, and 3.12. Each completed the install and `PYTHONPATH=src pytest tests/ -q` steps successfully.
+- Run #48 had identified one test-fixture defect (literal backslash-n rather than an actual line break). The fixture was corrected; run #50 then passed all three versions.
+- The test matrix is repository regression evidence. It does not establish complete security-detection coverage or runtime safety of third-party skill packages.
+
+### Product and package consistency updates
+
+- Python project version: `0.1.3`; Security Lint module version aligned to `0.1.3`; Collision Detector module version aligned to `0.1.1`.
+- Added `CHANGELOG.md` and updated README to describe the new parser checks and test evidence.
+- Updated deprecated TOML license metadata to the SPDX string `Apache-2.0`, removing the warning observed during the earlier build/install step.
+- Marketplace skill version: `1.0.1`. Its listing and instructions now explicitly state that it is an instruction-only, agent-assisted static review workflow; it does not bundle or invoke a scanner, sandbox, malware engine, or external analysis service.
+- [PR #4](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/pull/4) remains Draft and unmerged. Current compare: 23 commits ahead and 2 behind main; GitHub reports mergeable, but the branch still requires a deliberate reconciliation/review.
+- [PR #5](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/pull/5) remains open and overlaps the YAML parser fix. It was not closed or merged.
+
+### Final classification
+
+- **Verified:** exact head, three-version CI success, regression suite success, version metadata, changelog, and corrected product scope statements.
+- **Partially verified:** branch mergeability metadata; no conflict-resolution/reconciliation commit has been created.
+- **Not verified:** complete package archive build/reproducibility, marketplace acceptance, market demand, seller payout eligibility, UAE licensing, and any sales or revenue.
+- **No main branch changes, PR merges, releases, deployments, external publication, payment setup, KYC, or customer contact occurred.**
