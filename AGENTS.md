@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-31 17:33 +04): Independent sandbox re-verification. FathiMind HQ: 14/14 pytest passed, mypy --strict clean. Core Pro v2.2.28+pro: 54/54 pytest passed, 100% coverage, mypy --strict clean. Public signals 6/6. No P0/P1 issues. Continuous improvement active. AGENTS.md constitution confirmed present and updated.
+Last verified cycle (2026-12-31 18:36 +04): Constitution refreshed from attached source, formatting cleaned (removed artifacts), section 23 LONG HORIZON added explicitly. No functional code changes. Prior verification status retained: FathiMind HQ 14/14 pytest, Core Pro v2.2.28+pro 54/54 with 100% coverage. Continuous improvement cycle active. File saved to main.
