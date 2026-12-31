@@ -9,6 +9,7 @@ The format is based on Keep a Changelog, and this project adheres to semantic ve
 - Reference implementation of RFC-0003 side-effect ledger (`src/side_effect_ledger.py`) with state machine, approval binding, UNKNOWN recovery, and independent verifier confirmation. 10 new tests covering timeout→UNKNOWN, duplicate idempotency, reconciliation, expired/mismatched approval rejection, and verifier-only CONFIRMED. Existing handbook tests remain green (14/14 total). Merged via PR #21.
 
 ### Documented
+- Independent verification cycle (2026-12-31 05:20 +04): Fixed residual merge conflict marker in CHANGELOG.md. Local handbook tests 14/14 pytest passed. Constitution present. Public Core Pro v2.2.28+pro confirmed. Continuous improvement active.
 - Independent verification cycle (2026-12-30T18:40+04): Merged side-effect ledger reference. Local handbook tests 14/14 pytest passed. Constitution present and consistent. Continuous improvement active.
 
 ## 2026-12-28 (09:18 +04)
@@ -46,4 +47,3 @@ The format is based on Keep a Changelog, and this project adheres to semantic ve
 
 ## 2026-12-21 (10:19 +04)
 - AGENTS.md stamped with fresh independent verification cycle linking to public Core Pro status.
->>>>>>> origin/feat/side-effect-ledger-ref-impl
