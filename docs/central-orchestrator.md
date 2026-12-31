@@ -303,3 +303,36 @@ Core Pro `version.py` was read directly and contains `VERSION = "2.2.28+pro"`. P
 ### Change log
 
 - 2026-12-31: Added current public repository heads, exact workflow results, central-document branch status, product candidate evidence, sample-report commit, and distribution/legal gates. No main branch, release, deployment, account, or production state was changed by this addendum.
+
+
+
+## 17. Verification addendum — 2026-12-31 (Asia/Dubai), follow-up repair cycle
+
+This addendum records work completed after the initial 2026-12-31 baseline above. It does not change the charter's proposal status or authorize a merge, release, or external distribution.
+
+### Security Lint repair
+
+- The product branch `distribution/agensi-skill-security-audit-v1` now contains the YAML frontmatter parser repair and regression coverage.
+- Parser behavior now requires opening and closing frontmatter delimiters on their own lines. An unterminated opening delimiter is reported as invalid rather than silently treated as valid empty metadata.
+- YAML parser errors and non-mapping YAML values are reported as `frontmatter-valid` failures. Empty/null YAML remains an empty mapping.
+- Security pattern checks now include the description as well as the document body. On invalid frontmatter, body scanning continues.
+- Regression tests cover sequence, scalar, malformed YAML, empty YAML, security scanning after invalid metadata, unterminated frontmatter, and inline opening-delimiter text.
+- Current branch head: `2f5a8da005e11090088fdfc57a21bbfcba653f91`.
+- [GitHub Actions run #45](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions/runs/52873361872) completed successfully for Python 3.10, 3.11, and 3.12 on that exact head.
+- [PR #4](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/pull/4) description was updated to reflect the actual changes and exact verification evidence. It remains Draft and unmerged.
+- Comparison against current Security Lint main reports 13 commits ahead and 2 behind. GitHub reports the PR mergeable, but no reconciliation merge, PR merge, or main update was performed.
+- [PR #5](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/pull/5) remains open as a separate YAML-fix PR. Its earlier narrower change overlaps the repair now carried by PR #4. It was not closed or merged.
+
+### Verification boundaries
+
+- **Verified:** exact feature-branch head, parser and test file contents, successful three-version CI run, PR #4 draft state, and ahead/behind comparison.
+- **Not verified:** local test execution in this session, independent manual execution of every test, full security detection effectiveness, package installation by marketplace users, runtime safety, or marketplace acceptance.
+- **No main branch, release, deployment, customer communication, payment account, KYC, or production state was changed.**
+- The Agent Skill Security Audit remains a static-review workflow, not a malware sandbox or security certification. No sales or revenue are established.
+
+### Next controlled steps
+
+1. Review the complete PR #4 diff against the current main head, including the two commits behind main, and reconcile only after confirming there are no lost main changes.
+2. Consolidate the duplicate YAML-fix PR path without closing or merging it automatically.
+3. Verify the distributable package layout and a reproducible archive build from the reconciled head.
+4. Keep the listing in draft until payout eligibility, licensing, and actual demand are independently established.
