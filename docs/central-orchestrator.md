@@ -563,3 +563,19 @@ The refreshed branch's prior addendum reports Security Lint CI #55 passing 29 te
 - Not verified this run: full source audit of all repositories, complete PR diffs, latest main CI run for every project, local test execution, current UAE permit eligibility, user's platform account/payout eligibility, private repositories, external agent access, device security, or live product demand.
 - No main-branch edits, merges, deployments, releases, account changes, customer contact, or spending occurred.
 
+
+
+## 25. Exact-head main CI refresh — 2027-01-01 (Asia/Dubai)
+
+After the portfolio comparison, the latest commit and push-triggered workflow were queried separately for each public repository. These results supersede older main-head and workflow snapshots above where they conflict.
+
+| Repository | Latest observed main commit | Push workflow | Result |
+| --- | --- | --- | --- |
+| FathiMind HQ | [a6aeee259db1dcb98fc74baee6ed2a5d7e2a1dbc](https://github.com/mfathialrahman-crypto/FathiMind/commit/a6aeee259db1dcb98fc74baee6ed2a5d7e2a1dbc) | [HQ Handbook Check #53093403364](https://github.com/mfathialrahman-crypto/FathiMind/actions/runs/53093403364) | completed / success |
+| Core Pro | [fa584f89c66e9b7d8fad71cf5c14292d11dbe364](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/commit/fa584f89c66e9b7d8fad71cf5c14292d11dbe364) | [Run #53093388727](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/runs/53093388727) | completed / success |
+| Public Signals | [652b965d604c7426a4730f5d5681d74a15a670db](https://github.com/mfathialrahman-crypto/fathimind-public-signals/commit/652b965d604c7426a4730f5d5681d74a15a670db) | [Public Signals Check #53093413685](https://github.com/mfathialrahman-crypto/fathimind-public-signals/actions/runs/53093413685) | completed / success |
+| Security Lint | [690d1b28081e18a9021fa9f4c4b847ffba9c0a7e](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/commit/690d1b28081e18a9021fa9f4c4b847ffba9c0a7e) | [Test #51933516340](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions/runs/51933516340) | completed / success; latest observed main run is from 2026-12-26, not a 2027-01-01 run |
+
+The Core Pro main commit message reports a fresh-clone sandbox re-verification of 54/54 tests, 100% coverage, and `mypy --strict` success. The current push workflow also completed successfully. The benchmark text (~50.3 ms for 1,000 `analyze_json` calls) is commit-message evidence only; no independent benchmark was run in this cycle. HQ's workflow is the handbook check, not an engine runtime test. Public Signals' workflow validates its documented snapshot contract; it does not measure private engine runtime. Security Lint's main workflow result is historical relative to this run.
+
+The current `main` SHA for HQ is unchanged at `a6aeee259db1dcb98fc74baee6ed2a5d7e2a1dbc`, so the documentation branch remains 11 ahead / 17 behind and divergent as recorded in section 24. No merge or default-branch modification was performed.
