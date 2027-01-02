@@ -617,7 +617,7 @@ Safety semantics:
 Verification:
 - Authoring sandbox: 23 pytest tests passed; compileall passed.
 - mypy --strict not run because mypy is unavailable in the authoring sandbox.
-- GitHub Actions query returned zero runs for the feature branch at review time. CI success is therefore unverified.
+- The initial Actions query returned zero runs; after the branch-specific workflow trigger and test matrix were added, run #1459 completed successfully on 2027-01-02 across six jobs: Python 3.10, 3.11, 3.12, 3.13, strict mypy, and version consistency. Run: https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/runs/53248213539.
 - Main remains unchanged; no PR, release, external communication, or deployment was created.
 
 ### Acceptance gates before integration
