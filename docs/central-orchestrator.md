@@ -252,3 +252,60 @@ The Core Pro version read directly from `version.py` is `2.2.27+pro`. Public Sig
 4. Reconcile the Core Pro Worker branch only after reviewing its full diff against current main; no deployment or merge is authorized by this addendum.
 5. Continue to keep public signals non-sensitive and distinguish handbook echoes from measured private-engine telemetry.
 
+
+
+## 16. Verification addendum — 2027-01-02 13:45 (Asia/Dubai)
+
+This is a fresh read-only inspection of the four explicitly in-scope public repositories. It supersedes prior observed-head snapshots for these repositories only. It does not establish private-engine access or an autonomous orchestrator runtime.
+
+### Evidence-backed public portfolio snapshot
+
+| Project | Current observed main commit | Latest push workflow on that commit | Open PRs observed | Classification |
+| --- | --- | --- | --- | --- |
+| FathiMind HQ | `03fd2e6ad73f030ee819db4f6df45496ba6a545b` | [HQ Handbook Check](https://github.com/mfathialrahman-crypto/FathiMind/actions) — completed, success | #20, #19, #18, #17, #14, #12 | Main head and push workflow verified; PR heads require separate review |
+| MFR Adaptive Intelligence Core Pro | `f3416daaf11ea2c7986f54020bdf577604d5e202` | [Run MFR Adaptive Intelligence Core Pro](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions) — completed, success | #20, #19, #18, #16, #15, #14, #13, #12, #11 | Main head, version file, and push workflow verified |
+| FathiMind Public Signals | `e66d8767b53860704c9011f63210ca58f50fa6b9` | [Public Signals Check](https://github.com/mfathialrahman-crypto/fathimind-public-signals/actions) — completed, success | #15 | Main head, STATUS snapshot, and push workflow verified |
+| Skill Collision Security Lint | `690d1b28081e18a9021fa9f4c4b847ffba9c0a7e` | [Test workflow](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/actions) — completed, success | #5, #4 | Main head and push workflow verified; main commit is dated 2026-12-26 |
+
+Observed latest commit links:
+- [FathiMind HQ](https://github.com/mfathialrahman-crypto/FathiMind/commit/03fd2e6ad73f030ee819db4f6df45496ba6a545b)
+- [Core Pro](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/commit/f3416daaf11ea2c7986f54020bdf577604d5e202)
+- [Public Signals](https://github.com/mfathialrahman-crypto/fathimind-public-signals/commit/e66d8767b53860704c9011f63210ca58f50fa6b9)
+- [Security Lint](https://github.com/mfathialrahman-crypto/skill-collision-security-lint/commit/690d1b28081e18a9021fa9f4c4b847ffba9c0a7e)
+
+The four repositories report public visibility and connector permission metadata including push. Permission metadata is not proof that a write, branch creation, or PR operation will succeed. No write to main, merge, release, or deployment was attempted.
+
+### Material findings
+
+1. **Central charter is not on main.** A read of `main:docs/central-orchestrator.md` returned 404. The charter exists on the existing PR #20 branch `docs/central-orchestrator-charter-20261223`, at the prior blob SHA `50e3da93122fe46b15880244f9f19f7222303742`. PR #20 remains open and Draft, updated 2026-12-31. This addendum is being prepared on that existing feature branch, not on main. The charter remains a governance/documentation proposal, not a deployed orchestrator.
+2. **Core Pro version alignment is directly observed.** `version.py` on main declares `2.2.28+pro`; Public Signals `STATUS.md` reports `2.2.28+pro` and explicitly says private-engine versions are handbook echoes, not measurements. This removes the prior public version-drift concern at the observed main snapshot.
+3. **Current CI evidence is narrow.** The four latest push-triggered workflow records queried for the observed main SHAs completed successfully. A workflow success is not a substitute for a fresh local test run, and the HQ handbook workflow is not an engine-runtime test.
+4. **Security Lint remains a review item.** Main's latest observed commit is 2026-12-26. PR #5 (YAML frontmatter mapping guard) and PR #4 (distribution package) are both open. Do not infer either fix is in main or that either PR is superseded without inspecting its current diff and head CI.
+5. **PR inventory is not a merge recommendation.** HQ PR #20 is the charter; #19 is a README correction; #18/#17/#14 concern SQRA/RFC work; #12 is an older constitution PR. Core Pro has an open Worker adapter (#19) and several older feature/docs PRs. Public Signals has #15. Security Lint has #5 and #4. Their heads, diffs, mergeability, and head-specific checks were not exhaustively inspected in this cycle.
+6. **Private projects remain unverified.** No claim is made about current access, code, commits, CI, or runtime of HelixMind, MFR-Cognition, AetherMind, SovereignEvolution, or other private repositories. Their mention in README or Notion is not current source verification.
+
+### Current task and acceptance criteria
+
+**Task CO-2027-01-02-01 — Keep the central charter current on the existing PR #20 feature branch.**
+
+- Update this file only on `docs/central-orchestrator-charter-20261223`.
+- Preserve the distinction between observed main state, PR state, historical claims, and proposed capabilities.
+- Keep the orchestrator runtime status explicitly unimplemented/unverified.
+- Acceptance: GitHub returns a new commit SHA on the feature branch; the file can be read back at that branch; no main ref, merge, deployment, or release changes.
+- Test status: documentation/source consistency review only. No local runtime tests were run as part of this documentation-only change. The latest main CI metadata above is not a test of this branch's new commit.
+
+### Priority decisions
+
+- **P1:** Inspect PR #20 diff and branch divergence against current main before proposing any merge. Reconcile rather than overwrite main.
+- **P1/P2:** Inspect Security Lint PR #5 head and its CI; compare with main to confirm whether YAML type validation is still missing on main and avoid duplicating the existing work.
+- **P2:** Review Core Pro PR #19 Worker adapter separately for trust boundaries, authentication, deployment claims, and tests. Do not deploy.
+- **P2:** Build a cross-project contract/version matrix only after reading each relevant schema and consumer; do not assume README descriptions are executable contracts.
+- **P3:** Continue the Lead-to-Booking prototype only as an offline, synthetic-data artifact. No outreach, publishing, paid service, account creation, or revenue claim. Current recorded customer count, sales, and cash received remain zero unless new independent evidence is recorded.
+
+### Audit limitations
+
+Not inspected in this cycle: private repository source; full PR diffs and branch divergence; all workflow jobs/logs; dependency vulnerability reports; complete source trees and test suites; runtime integrations; device/account security; Guardian execution; external agent authentication. No local tests were run. No Notion content was changed yet at the time this addendum was drafted.
+
+## 17. Change log
+
+- 2027-01-02: Added a fresh four-repository main/PR/CI snapshot, confirmed the Core Pro and Public Signals version match, recorded current open PR inventory and explicit inspection limits. Prepared on the existing PR #20 feature branch; no main mutation or merge.
