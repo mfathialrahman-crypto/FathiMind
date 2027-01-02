@@ -636,3 +636,13 @@ Sources: [UAE Government eCommerce guidance](https://u.ae/en/information-and-ser
 
 - 2027-01-02: Fresh public repository, workflow, PR, Notion, and market-source inspection. The current charter addendum is being added to the refreshed feature branch `docs/central-orchestrator-current-20261231`; no main edit, merge, release, deployment, external contact, transaction, device action, or paid service.
 - Verification of this documentation commit is limited to GitHub read-back. A workflow result for the new branch commit was not returned at the time of recording; mark branch CI as pending/unobserved, not passed.
+
+
+## 27. Branch reconciliation check — 2027-01-02 13:50 (Asia/Dubai)
+
+A fresh GitHub compare against the currently observed `main` head `03fd2e6ad73f030ee819db4f6df45496ba6a545b` reports:
+
+- Refreshed documentation branch `docs/central-orchestrator-current-20261231`: **15 commits ahead / 25 behind**, status `diverged`.
+- Historical PR #20 head branch `docs/central-orchestrator-charter-20261223`: **6 commits ahead / 143 behind**, status `diverged`.
+
+The earlier divergence counts in older addenda are historical snapshots and must not be reused as current values. Neither branch is merge-ready on this evidence. The next action is a full file-by-file diff review and selective reconciliation on a new isolated branch only if separately authorized. No rebase, force-push, merge, PR retarget, or main write was performed.
