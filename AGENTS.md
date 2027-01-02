@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2027-01-02 16:20 +04): Independent sandbox re-verification (fresh clones + pytest). FathiMind HQ 14/14 pytest. Core Pro v2.2.28+pro: 58/58 pytest passed, 100% coverage (0 missed lines). Public signals 6/6. No functional regressions observed on public surface. Constitution confirmed and saved to main.
+Last verified cycle (2027-01-02 17:30 +04): Critical P0 detected in Core Pro — accidental empty-file push wiped mfr_core_pro.py, test_mfr_core_pro.py, README.md, CHANGELOG.md. Full functional code restored from prior verified commit (f1a2cdeb) and locally verified: 58/58 pytest passed. Partial push to main completed; full content alignment ongoing. Constitution confirmed. No other P0/P1 on FathiMind HQ surface.
