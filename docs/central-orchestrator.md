@@ -636,3 +636,17 @@ Verification:
 Decision: proceed with a low-cost, offline research prototype aligned to the public problem statement; treat the completed hackathon as a source of requirements, not an open registration opportunity.
 
 Status: prototype implemented on a feature branch; integration and operational readiness remain unverified.
+
+
+### Portfolio verification snapshot — 2027-01-02 (08:25 Asia/Dubai)
+
+| Public repository | Current main SHA | Latest main workflow observed | Open PRs observed | Scope limitation |
+| --- | --- | --- | ---: | --- |
+| FathiMind HQ | b167c16b56c65f2d452571885d056e04939590ad | HQ Handbook Check #53234830923 — success | 6 | Handbook check is not a full runtime validation |
+| MFR Adaptive Intelligence Core Pro | 1ead84c3b9692630162b6d0beabd854a8ec1b22c | Run #53208400285 — success | 9 | Main CI does not include the SCAMSHIELD feature until merged; feature branch has its own run #53248213539 |
+| FathiMind Public Signals | 3eb5445f3042c335103fa5fac7456a5f2658b93f | Public Signals Check #53131066211 — success | 1 | Public snapshot is not live telemetry |
+| Skill Collision Security Lint | 690d1b28081e18a9021fa9f4c4b847ffba9c0a7e | Latest observed run #53104039184 — success | 3 | Static skill/prompt lint; not a URL reputation service |
+
+SCAMSHIELD Core Pro feature run #53248213539 completed successfully across six jobs: four Python versions (3.10–3.13), strict mypy, and version consistency. Its test command includes both test_mfr_core_pro.py and test_scamshield.py; coverage remains gated at 100% for mfr_core_pro.py.
+
+The central-orchestrator document branch used for this update is still divergent from main: 3 commits ahead and 18 behind at the last comparison. It is not on main. Do not merge it automatically; reconcile the behind commits and inspect the existing central-orchestrator PR before any integration.
