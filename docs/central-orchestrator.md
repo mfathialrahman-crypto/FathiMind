@@ -649,4 +649,4 @@ Status: prototype implemented on a feature branch; integration and operational r
 
 SCAMSHIELD Core Pro feature run #53248213539 completed successfully across six jobs: four Python versions (3.10–3.13), strict mypy, and version consistency. Its test command includes both test_mfr_core_pro.py and test_scamshield.py; coverage remains gated at 100% for mfr_core_pro.py.
 
-The central-orchestrator document branch used for this update is still divergent from main: 5 commits ahead and 18 behind at the final comparison (2027-01-02). It is not on main. Do not merge it automatically; reconcile the behind commits and inspect the existing central-orchestrator PR before any integration.
+The central-orchestrator document branch used for this update is divergent from main and was 18 commits behind at the last compare. Its ahead count changes with documentation commits; recompute the exact comparison before any integration. It is not on main. Do not merge it automatically; reconcile the behind commits and inspect the existing central-orchestrator PR before any integration.
