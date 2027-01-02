@@ -567,3 +567,72 @@ This addendum records fresh observations made against the public default branche
 ### Change log
 
 - 2026-12-31 13:20 +04: Rebased the evidence snapshot on the latest observed FathiMind main head and confirmed run #758; added a fresh public-repository commit/CI snapshot, PR divergence review, explicit architecture capability limits, and a re-ranked portfolio backlog. No main branch, release, deployment, production data, account, device, or permission setting was changed.
+
+
+---
+
+## 15. Portfolio initiative — SCAMSHIELD AI (2027-01-02)
+
+### Opportunity status
+
+The SCAMSHIELD AI hackathon was organized by 42 Abu Dhabi with Abu Dhabi Police. Its published challenge concerned detecting fraudulent links and websites used in cybercrime and financial fraud, including links appearing in Search and Maps. Official WAM reporting dates the event to 24–30 November 2026 and records AED 50,000 in total prizes. The registration and event window has passed as of 2027-01-02; FathiMind did not register or participate, and this work must not be represented as an official submission or partnership.
+
+Evidence:
+- WAM: https://www.wam.ae/ar/article/3cx6gokh-%D8%B4%D8%B1%D8%B7%D8%A9-%D8%A3%D8%A8%D9%88%D8%B8%D8%A8%D9%8A-%D8%AA%D8%B7%D9%84%D9%82-%D9%87%D8%A7%D9%83%D8%A7%D8%AB%D9%88%D9%86-%D8%A7%D9%84%D8%B0%D9%83%D8%A7%D8%A1-%D8%A7%D9%84%D8%A7%D8%B5%D8%B7%D9%86%D8%A7%D8%B9%D9%8A-%D9%84%D9%84%D8%A3%D9%85%D9%86-2026
+- Event listing and closed registration dates: https://podium.aevsoft.cc/HackathonMngtWebApp/event.php?e=ad-police-x-42ad-hackathon
+
+### Current component allocation
+
+| Project | SCAMSHIELD role | Current status |
+| --- | --- | --- |
+| FathiMind HQ | Portfolio governance, contracts, evidence ledger, approvals | Existing handbook architecture; this initiative is documented here, not deployed |
+| MFR Adaptive Intelligence Core Pro | Deterministic URL triage and explainable evidence object | Prototype on feature/scamshield-url-triage-20270102 |
+| FathiMind Public Signals | Public status echo only after evidence and approved integration | Not updated; no merged implementation or CI evidence |
+| Skill Collision Security Lint | Static checks for prompt/skill supply-chain artifacts | No URL-scanning role and no source change in this cycle |
+| Guardian | Possible future read-only consumer of a URL assessment | Not implemented; no device/network integration |
+
+### Core Pro prototype evidence
+
+Repository: https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro
+
+Branch: feature/scamshield-url-triage-20270102
+
+Files:
+- scamshield.py
+- test_scamshield.py
+- docs/SCAMSHIELD.md
+- pyproject.toml
+- .github/workflows/run-demo.yml
+
+Last recorded branch commit: e97f46fbc8fe21f2d15e7affb3a1aa3150feee38.
+
+Implemented scope: offline HTTP/HTTPS parsing; bounded input; control/whitespace rejection; IDNA and IPv4/IPv6 normalization; explainable indicators for userinfo, IP literals, punycode, deep subdomains, sensitive subdomain terms, known shorteners, non-standard ports, and plain HTTP; output redaction of userinfo/path/query/fragment.
+
+Safety semantics:
+- REVIEW_REQUIRED means human review, not a fraud finding.
+- NO_STATIC_INDICATORS is not a safety certificate.
+- No network, DNS, reputation, certificate, page-content, redirect, blocking, takedown, or reporting operation is implemented.
+- Tests use synthetic examples and reserved example IP ranges only.
+
+Verification:
+- Authoring sandbox: 23 pytest tests passed; compileall passed.
+- mypy --strict not run because mypy is unavailable in the authoring sandbox.
+- GitHub Actions query returned zero runs for the feature branch at review time. CI success is therefore unverified.
+- Main remains unchanged; no PR, release, external communication, or deployment was created.
+
+### Acceptance gates before integration
+
+1. Review URL parser/canonicalization edge cases, including IDN/homoglyph and parser differential cases.
+2. Build a lawful, labelled evaluation corpus with provenance and timestamps.
+3. Measure precision, recall, F1, and false-positive rate; do not select thresholds before measurement.
+4. Conduct independent security review.
+5. Add search/Maps ingestion only through approved, read-only interfaces with privacy minimization.
+6. Preserve human review before any block/report action.
+7. Update Public Signals only after a reviewed merge and exact CI evidence.
+8. Do not claim official affiliation, endorsement, partnership, or prize eligibility.
+
+### Decision record
+
+Decision: proceed with a low-cost, offline research prototype aligned to the public problem statement; treat the completed hackathon as a source of requirements, not an open registration opportunity.
+
+Status: prototype implemented on a feature branch; integration and operational readiness remain unverified.
