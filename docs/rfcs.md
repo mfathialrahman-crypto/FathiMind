@@ -51,6 +51,16 @@ Rollback:
 - **Risks:** Providers without idempotency; over-strict verification. Mitigated by reconciliation + human review path.
 - **Rollback:** Schema is optional validation; existing flows unchanged.
 
+## RFC-0004 — MFR-SQRA Ω Cloud Control Plane
+
+- **Status:** draft — architecture proposal only; not deployed
+- **Layer:** control-plane / security / contract
+- **Summary:** Add a hosted, event-driven central coordinator above the existing engines without merging or rewriting them.
+- **Motivation:** Existing engines exchange validated local envelopes and scheduled repository workflows; there is no verified hosted central control plane for cross-project correlation and durable coordination.
+- **Proposal:** See [RFC-0004 Cloud Control Plane](./rfc-0004-cloud-control-plane.md). Stage read-only inventory, contract adapter, isolated staging Worker/Queue/Durable Object, then read-only production observation. Any mutation remains behind RFC-0003 approval and independent verification.
+- **Risks:** Central dependency, forged/replayed events, false root-cause attribution, scope expansion, cost, data residency. Mitigations and rollback are defined in the RFC.
+- **Rollback:** Disable ingress and consumers; existing local workflows and inbox/outbox paths remain unchanged.
+
 ## Completed targets (SovereignEvolution)
 
 shared-contracts, baseline-learning, cross-project-flow, live-envelope-ingest, project-factory.
